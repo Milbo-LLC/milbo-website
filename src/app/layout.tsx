@@ -1,44 +1,15 @@
 import type { Metadata } from "next";
-import {
-  Fira_Sans,
-  JetBrains_Mono,
-  Noto_Sans_Display,
-} from "next/font/google";
 import "./globals.css";
 
-const firaSans = Fira_Sans({
-  variable: "--font-fira-sans",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-});
-
-const mono = JetBrains_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-});
-
-export const notoSansDisplay = Noto_Sans_Display({
-  variable: "--font-noto-sans-display",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "Milbo — Software Studio",
-  description: "We design and build thoughtful software, fast.",
+  title: "Milbo LLC — North Star & Moola",
+  description: "An independent studio in Salem, Massachusetts. We make North Star, a friend-finding compass, and Moola, a net worth tracker.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body
-        className={`${firaSans.className} ${firaSans.variable} ${mono.variable} ${notoSansDisplay.variable} antialiased`}
-      >
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
