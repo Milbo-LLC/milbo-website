@@ -3,12 +3,16 @@
 import { Box, Pause, Play, RotateCcw, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { mountCompass, View } from "./compass-stage";
+import { mountField } from "./night-field";
 
 const chapters = [
-  ["North Star", "A compass for finding friends."],
-  ["Closer.", "Follow the arrow back to Alex."],
-  ["Inside.", "Six layers, from lid to rear tray."],
+  ["North Star", "A compass for finding friends.", "01 — Find your people"],
+  ["Closer.", "Follow the arrow back to Alex.", "02 — Follow the arrow"],
+  ["Inside.", "Six layers, from lid to rear tray.", "03 — Built by hand"],
 ];
+const headings = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+const reducedMotion = () =>
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
 const movement: Record<string, [number, number]> = {
   ArrowLeft: [-24, 0],
   ArrowRight: [24, 0],
@@ -20,6 +24,9 @@ export function CompassViewer() {
   const reel = useRef<HTMLElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const hit = useRef<HTMLDivElement>(null);
+  const sky = useRef<HTMLCanvasElement>(null);
+  const field = useRef<ReturnType<typeof mountField>>(null);
+  const loaded = useRef(false);
   const stage = useRef<Awaited<ReturnType<typeof mountCompass>> | null>(null);
   const drag = useRef<{ id: number; left: number; top: number } | null>(null);
   const frame = useRef(0);
@@ -30,8 +37,46 @@ export function CompassViewer() {
   const [progress, setProgress] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [inspection, setInspection] = useState<View["inspection"]>(null);
+  const [boot, setBoot] = useState(0);
   const chapter = Math.min(2, Math.floor(progress + 0.59));
-  const [title, description] = chapters[chapter];
+  const [title, description, eyebrow] = chapters[chapter];
+  const titleCard = !inspection && chapter === 0;
+  const meters = Math.round(
+    84 - 81 * Math.min(1, Math.max(0, (progress - 0.69) / 0.55)),
+  );
+  const bearing = Math.round((402 - 30 * Math.min(1, progress)) % 360);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    field.current = mountField(sky.current!, controller.signal);
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    field.current?.update(progress);
+  }, [progress]);
+
+  useEffect(() => {
+    loaded.current = status !== "loading";
+  }, [status]);
+
+  useEffect(() => {
+    if (reducedMotion()) {
+      setBoot(100);
+      return;
+    }
+    const start = performance.now();
+    let value = 0,
+      raf = 0;
+    function tick(now: number) {
+      const goal = loaded.current || now - start > 2200 ? 100 : 92;
+      value = Math.min(goal, value + Math.max(0.8, (goal - value) * 0.07));
+      setBoot(Math.floor(value));
+      if (value < 100) raf = requestAnimationFrame(tick);
+    }
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -148,15 +193,71 @@ export function CompassViewer() {
           onPointerMove={(event) => {
             if (event.pointerType !== "mouse" || drag.current) return;
             const rect = event.currentTarget.getBoundingClientRect();
-            stage.current?.light(
-              (event.clientX - rect.left) / rect.width - 0.5,
-            );
+            const offset = (event.clientX - rect.left) / rect.width - 0.5;
+            stage.current?.light(offset);
+            field.current?.pointer(offset);
           }}
-          onPointerLeave={() => stage.current?.light(0)}
+          onPointerLeave={() => {
+            stage.current?.light(0);
+            field.current?.pointer(0);
+          }}
         >
-          <div className="legend" key={title}>
-            <h1>{inspection ? "North Star" : title}</h1>
-            <p>{inspection ? "Drag to rotate." : description}</p>
+          <canvas className="field" ref={sky} aria-hidden />
+          <div className="hud" aria-hidden>
+            <div className="scale left" />
+            <div className="scale right" />
+            <dl className="readout">
+              <div>
+                <dt>BRG</dt>
+                <dd>
+                  {String(bearing).padStart(3, "0")}°{" "}
+                  {headings[Math.round(bearing / 45) % 8]}
+                </dd>
+              </div>
+              <div>
+                <dt>ALEX</dt>
+                <dd>{meters} M</dd>
+              </div>
+              <div>
+                <dt>SIGNAL</dt>
+                <dd className="signal">
+                  {[0, 1, 2, 3].map((bar) => (
+                    <i key={bar} data-on={bar < 2 + Math.round(progress)} />
+                  ))}
+                </dd>
+              </div>
+              <div>
+                <dt>NEARBY</dt>
+                <dd>04 FRIENDS</dd>
+              </div>
+            </dl>
+            {!inspection && progress < 0.04 && (
+              <div className="cue">
+                <span>+</span>Scroll to open
+              </div>
+            )}
+          </div>
+          <div
+            className={`legend ${titleCard ? "title-card" : ""}`}
+            key={inspection ? "inspect" : title}
+          >
+            {titleCard ? (
+              <>
+                <h1>{title}</h1>
+                <div className="caption">
+                  <span className="eyebrow">{eyebrow}</span>
+                  <p>{description}</p>
+                </div>
+              </>
+            ) : (
+              <>
+                <span className="eyebrow">
+                  {inspection ? "Explore — 113 parts" : eyebrow}
+                </span>
+                <h1>{inspection ? "North Star" : title}</h1>
+                <p>{inspection ? "Drag to rotate." : description}</p>
+              </>
+            )}
           </div>
           <div className="product-shadow" />
           {status !== "ready" && (
@@ -210,6 +311,15 @@ export function CompassViewer() {
               }
             }}
           />
+          <div
+            className="boot"
+            data-done={boot >= 100 || undefined}
+            aria-hidden
+          >
+            <span>Calibrating north</span>
+            <strong>{String(boot).padStart(3, "0")}</strong>
+            <i style={{ transform: `scaleX(${boot / 100})` }} />
+          </div>
           {inspection && (
             <div className="tools">
               <button

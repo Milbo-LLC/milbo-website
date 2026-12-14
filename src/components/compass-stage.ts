@@ -124,7 +124,9 @@ export async function mountCompass(
         ? 0
         : smooth((progress - 0.61) / 0.31) * smooth((1.37 - progress) / 0.28);
     const maxHeight = (compact ? 0.46 : 0.566) * (inspection ? 0.82 : 1);
-    const maxWidth = compact ? 0.81 : 0.52 + 0.2 * spread;
+    const maxWidth = compact ? 0.81 : 0.52 + (inspection ? 0.2 : 0.1) * spread;
+    const shift =
+      compact || inspection ? 0 : 0.14 * smooth((progress - 0.3) / 0.6);
     const scale =
       THREE.MathUtils.lerp(
         Math.min(
@@ -140,7 +142,7 @@ export async function mountCompass(
     camera.top = height / (2 * scale);
     camera.left = -camera.right;
     camera.bottom = -camera.top;
-    camera.position.x = (min.x + max.x) / 2;
+    camera.position.x = (min.x + max.x) / 2 - (shift * width) / scale;
     camera.position.y =
       (min.y + max.y) / 2 + ((vertical - 0.5) * height) / scale;
     if (zoom > 0) {

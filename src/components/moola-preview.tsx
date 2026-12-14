@@ -56,11 +56,12 @@ export function MoolaPreview() {
     <section id="moola" aria-labelledby="moola-title">
       <div className="hero">
         <div className="legend">
+          <span className="eyebrow">Also from Milbo — Net worth</span>
           <h2 id="moola-title">Moola</h2>
           <p>Your net worth over time.</p>
         </div>
         <div className="money">
-          <div>Net worth · Sample data</div>
+          <div className="eyebrow">Net worth · Sample data</div>
           <strong>{money.format(current.value)}</strong>
           <div className="chart">
             <svg viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden>
