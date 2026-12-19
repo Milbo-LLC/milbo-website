@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -16,6 +17,23 @@ import { Concert } from "@/components/north-star/concert";
 import { Places } from "@/components/north-star/places";
 import "./north-star.css";
 import "./concert.css";
+
+const fraunces = localFont({
+  src: [
+    { path: "./fonts/fraunces-normal.woff2", weight: "550", style: "normal" },
+    { path: "./fonts/fraunces-italic.woff2", weight: "500", style: "italic" },
+  ],
+  variable: "--ns-display",
+  adjustFontFallback: "Times New Roman",
+  fallback: ["Georgia", "serif"],
+});
+
+const hanken = localFont({
+  src: "./fonts/hanken-grotesk.woff2",
+  weight: "100 900",
+  variable: "--ns-sans",
+  fallback: ["Arial", "sans-serif"],
+});
 
 export const metadata: Metadata = {
   title: "North Star — A compass that points to your friends",
@@ -76,7 +94,7 @@ const features = [
 
 export default function NorthStarPage() {
   return (
-    <div className="ns">
+    <div className={`ns ${fraunces.variable} ${hanken.variable}`}>
       <header className="masthead">
         <div className="content-width">
           <Link href="/" className="wordmark" aria-label="Milbo home">
@@ -138,7 +156,9 @@ export default function NorthStarPage() {
         </section>
         <section id="updates" className="finale" aria-labelledby="finale-title">
           <span className="eyebrow">North Star · Coming soon</span>
-          <h2 id="finale-title">See you in the crowd.</h2>
+          <h2 id="finale-title">
+            See you in the <em>crowd.</em>
+          </h2>
           <p>
             We&apos;re building North Star in Salem, Massachusetts. Tell us
             where you&apos;d use it and we&apos;ll keep you posted.

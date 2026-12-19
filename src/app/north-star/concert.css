@@ -9,7 +9,6 @@
   overflow: hidden;
   isolation: isolate;
   background: #150e15;
-  font-family: Manrope, Arial, sans-serif;
   --edge: max(5%, (100vw - 1480px)/2);
 }
 .audience,
@@ -140,35 +139,31 @@
   border-radius: 100%;
 }
 .program h1 {
-  letter-spacing: -0.056em;
-  line-height: 0.96;
-  margin: clamp(16px, 3svh, 36px) 0 0.16em -0.05em;
-  font:
-    600 min(8.25vw, 16svh, 152px)/0.96 Manrope,
-    Arial,
-    sans-serif;
+  margin: clamp(16px, 3svh, 36px) 0 0.16em -0.035em;
+  font: 550 min(8.75vw, 17svh, 160px)/1 var(--ns-display);
+  letter-spacing: -0.018em;
   color: #fff4e1;
 }
 [data-act="0"][data-inspect="false"] h1 {
   white-space: nowrap;
 }
 [data-act="0"] h1 span {
-  font-family: Georgia, "Times New Roman", serif;
   font-style: italic;
-  letter-spacing: -0.062em;
-  font-weight: 400;
+  font-weight: 500;
   color: #ffcd8b;
-  font-size: 1.06em;
 }
 [data-act="1"] h1 {
+  font-family: var(--ns-sans);
   font-size: min(12vw, 21svh, 195px);
+  letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
 }
 [data-inspect="true"] h1 {
   font-size: min(7vw, 12svh, 110px);
 }
 .program p {
-  font-size: clamp(17px, 1.7vw, 29px);
+  font-weight: 480;
+  font-size: clamp(18px, 1.8vw, 29px);
   letter-spacing: -0.02em;
   line-height: 1.4;
   max-width: 31ch;
@@ -544,7 +539,7 @@
   .program h1,
   [data-act="1"] h1,
   [data-inspect="true"] h1 {
-    font-size: min(15vw, 8.5svh);
+    font-size: min(17vw, 9svh);
     margin: 1.2svh 0;
   }
   .program br {
@@ -557,7 +552,7 @@
     font-size: min(13.5vw, 7.5svh);
   }
   .program p {
-    font-size: clamp(15px, 3.6vw, 21px);
+    font-size: clamp(16px, 4.15vw, 21px);
     margin: auto;
     max-width: 100%;
   }
@@ -656,7 +651,7 @@
   .program h1,
   [data-act="1"] h1,
   [data-inspect="true"] h1 {
-    font-size: min(7svh, 13vw);
+    font-size: min(8svh, 15vw);
   }
   [data-inspect="true"] h1 {
     font-size: min(10vw, 6svh);
