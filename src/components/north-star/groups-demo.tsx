@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, X } from "lucide-react";
+import { ArrowUpRight, Plus, Vibrate, X } from "lucide-react";
 import { memo, useEffect, useRef, useState } from "react";
 
 type Member = { name: string; radius: number; angle: number; seed: number };
@@ -311,14 +311,14 @@ export const GroupsDemo = memo(function GroupsDemo({
             <span className="group-tag">{group || "Untitled group"}</span>
           </div>
           <button
-            className="nudge"
+            className="ns-action nudge"
             disabled={!target}
             onClick={() => setNudged((value) => value + 1)}
           >
-            Nudge {target?.name ?? ""}
+            <Vibrate size={18} aria-hidden /> Nudge {target?.name ?? ""}
           </button>
           <button
-            className="reunion-launch"
+            className="ns-action ns-primary reunion-launch"
             disabled={!target}
             onClick={() => {
               if (target && reading)
@@ -335,7 +335,7 @@ export const GroupsDemo = memo(function GroupsDemo({
             {target
               ? "Find " + target.name + " at the concert"
               : "Add a friend to play"}{" "}
-            <span aria-hidden>↗</span>
+            <ArrowUpRight size={18} aria-hidden />
           </button>
         </div>
       </div>

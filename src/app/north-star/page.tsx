@@ -88,7 +88,7 @@ export default function NorthStarPage() {
             <a href="#places">Places</a>
             <a href="#device">Device</a>
             <a href="#updates" className="cta">
-              Get updates
+              Get updates <ArrowUpRight size={16} aria-hidden />
             </a>
           </nav>
         </div>
@@ -144,7 +144,7 @@ export default function NorthStarPage() {
             where you&apos;d use it and we&apos;ll keep you posted.
           </p>
           <a
-            className="cta-button"
+            className="ns-action ns-primary cta-button"
             href="mailto:hello@milbo.co?subject=North%20Star%20updates"
           >
             Get updates <ArrowUpRight aria-hidden />

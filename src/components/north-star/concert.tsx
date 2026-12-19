@@ -317,6 +317,7 @@ export function Concert() {
             {inspection ? (
               <div className="concert-tools">
                 <button
+                  className="ns-action ns-primary"
                   aria-pressed={inspection.open}
                   onClick={() =>
                     setInspection({ ...inspection, open: !inspection.open })
@@ -344,6 +345,7 @@ export function Concert() {
                   />
                 </label>
                 <button
+                  className="ns-action"
                   aria-label="Reset view"
                   onClick={() => {
                     viewer.current?.reset();
@@ -358,19 +360,19 @@ export function Concert() {
                 {act === 2 ? (
                   <>
                     <button
-                      className="follow"
+                      className="ns-action ns-primary follow"
                       onClick={() => play(0, reduced() ? 0 : 1)}
                     >
                       <RotateCcw /> Replay
                     </button>
-                    <a href="#groups">
+                    <a className="ns-action" href="#groups">
                       Try your group <ArrowDown />
                     </a>
                   </>
                 ) : (
                   <>
                     <button
-                      className="follow"
+                      className="ns-action ns-primary follow"
                       onClick={() => {
                         if (playing) {
                           pause();
@@ -392,7 +394,7 @@ export function Concert() {
                     </button>
                     {loaded !== "failed" && (
                       <button
-                        className="inspect-toggle"
+                        className="ns-action inspect-toggle"
                         disabled={loaded === "loading"}
                         onClick={inspect}
                       >
