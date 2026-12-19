@@ -383,7 +383,8 @@ export function mountPlaces(canvas: HTMLCanvasElement, signal: AbortSignal) {
       ctx!.beginPath();
       ctx!.arc(x, y, 3, 0, TAU);
       ctx!.fill();
-      ctx!.fillText(other.name, x + 9, y);
+      ctx!.textAlign = x > width - 54 ? "right" : "left";
+      ctx!.fillText(other.name, x + (x > width - 54 ? -9 : 9), y);
     }
     const pulse = still ? 0.4 : (t * 0.7) % 1;
     for (const [[x, y], label, strong] of [
@@ -400,7 +401,8 @@ export function mountPlaces(canvas: HTMLCanvasElement, signal: AbortSignal) {
       ctx!.beginPath();
       ctx!.arc(x, y, strong ? 5 : 4, 0, TAU);
       ctx!.fill();
-      ctx!.fillText(label, x + 12, y);
+      ctx!.textAlign = x > width - 54 ? "right" : "left";
+      ctx!.fillText(label, x + (x > width - 54 ? -12 : 12), y);
     }
     ctx!.globalAlpha = 1;
     if (!still && visible) frame = requestAnimationFrame(draw);
@@ -418,8 +420,8 @@ export function mountPlaces(canvas: HTMLCanvasElement, signal: AbortSignal) {
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     const compact = width < 620;
-    scale = compact ? width / 1.12 : Math.min(width / 1.45, height / 1.05);
-    centerY = compact ? height * 0.6 : height * 0.56;
+    scale = compact ? Math.min(width / 1.42, height / 2.7) : Math.min(width / 1.45, height / 1.05);
+    centerY = compact ? height * 0.58 : height * 0.56;
     if (!count || (count === 1700) !== compact) seed(compact);
     request();
   }

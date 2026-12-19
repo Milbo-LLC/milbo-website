@@ -12,11 +12,10 @@ import {
   Smartphone,
   Vibrate,
 } from "lucide-react";
-import { CompassViewer } from "@/components/compass-viewer";
-import { GroupsDemo } from "@/components/north-star/groups-demo";
-import { Manifesto } from "@/components/north-star/manifesto";
+import { Concert } from "@/components/north-star/concert";
 import { Places } from "@/components/north-star/places";
 import "./north-star.css";
+import "./concert.css";
 
 export const metadata: Metadata = {
   title: "North Star — A compass that points to your friends",
@@ -95,32 +94,12 @@ export default function NorthStarPage() {
         </div>
       </header>
       <main>
-        <CompassViewer
-          chapters={[
-            [
-              "North Star",
-              "A compass that points to your friends.",
-              "01 — Find your people",
-            ],
-            [
-              "Follow the arrow.",
-              "Pick a friend. The arrow points to them and counts down the distance.",
-              "02 — Always pointing to them",
-            ],
-            [
-              "Inside.",
-              "113 parts in six layers, made to be held.",
-              "03 — Made to be held",
-            ],
-          ]}
-        />
-        <Manifesto />
-        <GroupsDemo />
+        <Concert />
         <Places />
         <section id="device" className="device" aria-labelledby="device-title">
           <div className="device-head">
             <span className="eyebrow">The device</span>
-            <h2 id="device-title">Small enough to forget. Built to be found.</h2>
+            <h2 id="device-title">Inside a pocket compass.</h2>
           </div>
           <div className="device-visual">
             <Image
@@ -159,7 +138,7 @@ export default function NorthStarPage() {
         </section>
         <section id="updates" className="finale" aria-labelledby="finale-title">
           <span className="eyebrow">North Star · Coming soon</span>
-          <h2 id="finale-title">Bring everyone home.</h2>
+          <h2 id="finale-title">See you in the crowd.</h2>
           <p>
             We&apos;re building North Star in Salem, Massachusetts. Tell us
             where you&apos;d use it and we&apos;ll keep you posted.

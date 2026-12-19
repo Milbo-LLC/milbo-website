@@ -21,28 +21,6 @@
   font-size: 12px;
 }
 
-/* Manifesto */
-.manifesto {
-  padding: 26svh 0 30svh;
-}
-.manifesto p {
-  width: min(88%, 1180px);
-  margin: auto;
-  font:
-    600 clamp(30px, 5.2vw, 76px) / 1.08 Manrope,
-    Arial,
-    sans-serif;
-  letter-spacing: -0.05em;
-  text-wrap: pretty;
-}
-.manifesto span {
-  color: #ffedd32e;
-  transition: color 0.35s;
-}
-.manifesto span[data-lit] {
-  color: var(--cream);
-}
-
 /* Groups */
 .groups {
   padding: 14svh 0;
@@ -106,7 +84,8 @@
   grid-template-areas:
     "card card"
     "radar screen"
-    "radar nudge";
+    "radar nudge"
+    "launch launch";
   gap: 18px 24px;
   align-items: center;
 }
@@ -126,6 +105,8 @@
   margin: 0;
 }
 .group-name input {
+  min-width: 0;
+  width: 100%;
   background: none;
   font: 600 26px/1.2 Manrope, Arial, sans-serif;
   letter-spacing: -0.03em;
@@ -308,6 +289,9 @@
   transition: transform 0.7s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 .group-tag {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   position: absolute;
   bottom: -6px;
   left: 50%;
@@ -577,12 +561,15 @@
   }
 }
 @media (max-width: 620px) {
-  .ns .masthead nav a:not(.cta) {
-    display: none;
-  }
+  .ns .masthead nav {gap:3px;font-size:10px;letter-spacing:.03em}
+  .ns .masthead nav a {padding-inline:7px}
+  .ns .masthead nav .cta {display:none}
+  .ns .masthead .content-width {width:94%}
+  .ns .masthead .wordmark {gap:6px;padding-right:10px}
+  .group-name input, .add input {font-size:16px}
   .groups-demo {
     grid-template-columns: 1fr;
-    grid-template-areas: "card" "screen" "nudge" "radar";
+    grid-template-areas: "card" "screen" "nudge" "launch" "radar";
   }
   .radar {
     width: 86%;

@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 
 type Member = { name: string; radius: number; angle: number; seed: number };
 
@@ -20,9 +20,28 @@ function locate(member: Member, time: number) {
   return { radius: Math.max(6, radius), angle };
 }
 
-export function GroupsDemo() {
+export type Crew = {
+  group: string;
+  names: string[];
+  friend: string;
+  distance: number;
+  bearing: number;
+};
+export const initialCrew: Crew = {
+  group: "Saturday crew",
+  names: starters.map((member) => member.name),
+  friend: starters[0].name,
+  distance: starters[0].radius,
+  bearing: (starters[0].angle * Math.PI) / 180,
+};
+
+export const GroupsDemo = memo(function GroupsDemo({
+  onFind,
+}: {
+  onFind: (crew: Crew) => void;
+}) {
   const host = useRef<HTMLDivElement>(null);
-  const [group, setGroup] = useState("Saturday crew");
+  const [group, setGroup] = useState(initialCrew.group);
   const [members, setMembers] = useState(starters);
   const [following, setFollowing] = useState("Maya");
   const [draft, setDraft] = useState("");
@@ -91,27 +110,27 @@ export function GroupsDemo() {
     <section id="groups" className="groups" aria-labelledby="groups-title">
       <div className="groups-inner">
         <div className="groups-copy">
-          <span className="eyebrow">Groups</span>
-          <h2 id="groups-title">Make a group. Never lose it.</h2>
+          <span className="eyebrow">Try it with your group</span>
+          <h2 id="groups-title">Who’s in your crowd?</h2>
           <ol>
             <li>
               <strong>Start a group</strong>
               <span>
-                Name it and add your people. The concert crew, the family, the
-                whole team.
+                Give your group a name. Add up to six friends to this demo.
               </span>
             </li>
             <li>
               <strong>Pick who to follow</strong>
               <span>
-                Tap a name on the screen. The arrow swings toward them.
+                Tap a name to turn the arrow. Each friend gets a star inside the
+                lid.
               </span>
             </li>
             <li>
               <strong>Close the gap</strong>
               <span>
-                The distance counts down as you walk. Send a nudge and their
-                compass buzzes in their hand.
+                Try a nudge, then follow the arrow back through the crowd. Your
+                group stays in this browser.
               </span>
             </li>
           </ol>
@@ -205,7 +224,13 @@ export function GroupsDemo() {
                       />
                     )}
                     <circle r={active ? 5 : 3.6} />
-                    <text x="9" y="3.5">
+                    <text
+                      x={x < 0 ? -9 : 9}
+                      textAnchor={x < 0 ? "end" : "start"}
+                      y="3.5"
+                      textLength={member.name.length > 6 ? 46 : undefined}
+                      lengthAdjust="spacingAndGlyphs"
+                    >
                       {member.name.toUpperCase()}
                     </text>
                   </g>
@@ -238,11 +263,15 @@ export function GroupsDemo() {
             key={`buzz-${nudged}`}
             data-nudged={nudged > 0 || undefined}
           >
-            <svg viewBox="-100 -100 200 200" role="img" aria-label={
-              target
-                ? `Compass pointing to ${target.name}, ${meters} meters away`
-                : "Compass with no one selected"
-            }>
+            <svg
+              viewBox="-100 -100 200 200"
+              role="img"
+              aria-label={
+                target
+                  ? `Compass pointing to ${target.name}, ${meters} meters away`
+                  : "Compass with no one selected"
+              }
+            >
               <circle r="98" className="bezel" />
               <circle r="88" className="face" />
               {Array.from({ length: 60 }, (_, tick) => (
@@ -255,8 +284,13 @@ export function GroupsDemo() {
               ))}
               {target ? (
                 <>
-                  <text y="-50" className="name">
-                    {target.name.toUpperCase().split("").join(" ")}
+                  <text
+                    y="-50"
+                    className="name"
+                    textLength={target.name.length > 6 ? 112 : undefined}
+                    lengthAdjust="spacingAndGlyphs"
+                  >
+                    {Array.from(target.name.toUpperCase()).join(" ")}
                   </text>
                   <g
                     className="needle"
@@ -283,8 +317,28 @@ export function GroupsDemo() {
           >
             Nudge {target?.name ?? ""}
           </button>
+          <button
+            className="reunion-launch"
+            disabled={!target}
+            onClick={() => {
+              if (target && reading)
+                onFind({
+                  group: group.trim() || "Saturday crew",
+                  names: members.map((person) => person.name),
+                  friend: target.name,
+                  distance: meters,
+                  bearing:
+                    ((((reading.angle + 180) % 360) - 180) * Math.PI) / 180,
+                });
+            }}
+          >
+            {target
+              ? "Find " + target.name + " at the concert"
+              : "Add a friend to play"}{" "}
+            <span aria-hidden>↗</span>
+          </button>
         </div>
       </div>
     </section>
   );
-}
+});

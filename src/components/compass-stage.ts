@@ -1,7 +1,8 @@
 import * as THREE from "three";
-import { createCompass, loadAssembly } from "./compass-model";
+import { createCompass, loadAssembly, type Reading } from "./compass-model";
 
 export type View = {
+  concert?: Reading;
   progress: number;
   inspection: { open: boolean; spread: number } | null;
 };
@@ -84,6 +85,7 @@ export async function mountCompass(
     const elapsed = Math.min(0.09, (now - last) / 1000);
     last = now;
     const { progress, inspection } = current;
+    const concert = current.concert;
     const compact = width <= 620;
     const pose = storyPose(progress);
     const intro =
@@ -120,13 +122,21 @@ export async function mountCompass(
       .premultiply(rotation);
     const { min, max } = model.pose(spread, lid);
     const zoom =
-      inspection || compact
+      inspection || compact || concert
         ? 0
         : smooth((progress - 0.61) / 0.31) * smooth((1.37 - progress) / 0.28);
-    const maxHeight = (compact ? 0.46 : 0.566) * (inspection ? 0.82 : 1);
-    const maxWidth = compact ? 0.81 : 0.52 + (inspection ? 0.2 : 0.1) * spread;
+    const maxHeight = concert
+      ? 0.92
+      : (compact ? 0.46 : 0.566) * (inspection ? 0.82 : 1);
+    const maxWidth = concert
+      ? 0.91
+      : compact
+        ? 0.81
+        : 0.52 + (inspection ? 0.2 : 0.1) * spread;
     const shift =
-      compact || inspection ? 0 : 0.14 * smooth((progress - 0.3) / 0.6);
+      concert || compact || inspection
+        ? 0
+        : 0.14 * smooth((progress - 0.3) / 0.6);
     const scale =
       THREE.MathUtils.lerp(
         Math.min(
@@ -137,7 +147,9 @@ export async function mountCompass(
         zoom,
       ) *
       (1 + intro * 0.09);
-    const vertical = (compact ? 0.56 : 0.593) - (inspection ? 0.047 : 0);
+    const vertical = concert
+      ? 0.5
+      : (compact ? 0.56 : 0.593) - (inspection ? 0.047 : 0);
     camera.right = width / (2 * scale);
     camera.top = height / (2 * scale);
     camera.left = -camera.right;
@@ -165,7 +177,14 @@ export async function mountCompass(
       width: (max.x - min.x) * scale + "px",
       height: (max.y - min.y) * scale + "px",
     });
-    model.setDistance(inspection ? 0.42 : clamp((progress - 0.69) / 0.55));
+    const approach = inspection ? 0.42 : clamp((progress - 0.69) / 0.55);
+    model.setReading(
+      concert ?? {
+        name: "Alex",
+        meters: Math.round(84 - 81 * approach),
+        radians: 0.75 * (1 - approach) + Math.sin(approach * 6) * 0.31,
+      },
+    );
     model.key.position.set(
       -4 + Math.sin(progress * 3) * 4 + highlight * 5 + intro * 10,
       5,
@@ -176,6 +195,8 @@ export async function mountCompass(
       -2,
       1.2,
     );
+    // Move the rim light clear of the exposed board as the layers fan out.
+    if (concert) model.rim.position.x = 2 + 8 * spread;
     renderer.render(model.scene, camera);
   }
 

@@ -21,7 +21,73 @@ export async function loadAssembly(signal: AbortSignal) {
   ).arrayBuffer();
 }
 
-function drawScreen(texture: THREE.CanvasTexture, progress: number) {
+type Engraving = { group: string; names: string[] };
+export type Reading = {
+  name: string;
+  meters: number;
+  radians: number;
+  engraving?: Engraving;
+};
+
+// One star per friend. The same names always trace the same constellation.
+function makeInscription({ group, names }: Engraving) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 1024;
+  const ctx = canvas.getContext("2d")!;
+  ctx.translate(512, 512);
+  ctx.strokeStyle = ctx.fillStyle = "#4c250f";
+  ctx.shadowColor = "#ffdc9c";
+  ctx.shadowOffsetY = 3;
+  ctx.lineWidth = 5;
+  for (const radius of [469, 486]) {
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, 2 * Math.PI);
+    ctx.stroke();
+  }
+  const stars = names.map((name, i) => {
+    const seed = Array.from(name).reduce(
+      (value, char) => (value * 31 + char.charCodeAt(0)) % 191,
+      0,
+    );
+    return {
+      x:
+        (i - (names.length - 1) / 2) *
+        Math.min(174, 568 / Math.max(1, names.length - 1)),
+      y: -206 + seed,
+    };
+  });
+  ctx.beginPath();
+  for (const { x, y } of stars) ctx.lineTo(x, y);
+  ctx.stroke();
+  for (const { x, y } of stars) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fill(
+      new Path2D("M0 -66 Q5 -6 49 0 Q5 6 0 66 Q-5 6 -49 0 Q-5 -6 0 -66"),
+    );
+    ctx.restore();
+  }
+  ctx.textAlign = "center";
+  ctx.font = "italic bold 93px Georgia,serif";
+  ctx.fillText(group, 0, 150, 740);
+  ctx.font = "bold 33px monospace";
+  ctx.fillText("N O R T H   S T A R", 0, 262);
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const plaque = new THREE.Mesh(
+    new THREE.CircleGeometry(22.7, 128),
+    new THREE.MeshBasicMaterial({
+      map,
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+    }),
+  );
+  // The inside face of the hinged cover is at z=16.92 mm.
+  plaque.rotation.x = Math.PI;
+  return plaque;
+}
+function drawScreen(texture: THREE.CanvasTexture, reading: Reading) {
   const ctx = texture.image.getContext("2d")!;
   ctx.setTransform(1, 0, 0, 1, 256, 256);
   ctx.scale(0.5, 0.5);
@@ -36,10 +102,10 @@ function drawScreen(texture: THREE.CanvasTexture, progress: number) {
   }
   ctx.fillStyle = "#ffeecc";
   ctx.font = "600 48px monospace";
-  ctx.fillText("A L E X", 0, -292);
+  ctx.fillText(Array.from(reading.name.toUpperCase()).join(" "), 0, -292, 570);
   ctx.font = "600 100px Arial";
-  ctx.fillText(Math.round(84 - 81 * progress) + " m", 0, 285);
-  ctx.rotate(0.75 * (1 - progress) + Math.sin(progress * 6) * 0.31);
+  ctx.fillText(reading.meters + " m", 0, 285);
+  ctx.rotate(reading.radians);
   ctx.fillStyle = "#ffca76";
   ctx.shadowBlur = 21;
   ctx.shadowColor = "#ff9a3e66";
@@ -144,7 +210,7 @@ export function createCompass(
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 512;
   const displayTexture = new THREE.CanvasTexture(canvas);
-  let lastStep = -1;
+  let previousReading = "";
   function addDial(display: boolean) {
     const map = display ? displayTexture : new THREE.Texture(engraving);
     map.colorSpace = THREE.SRGBColorSpace;
@@ -170,6 +236,16 @@ export function createCompass(
     return dial;
   }
 
+  let plaque: ReturnType<typeof makeInscription> | undefined;
+  let inscription: Engraving | undefined;
+  function clearInscription() {
+    if (!plaque) return;
+    lid.remove(plaque);
+    plaque.geometry.dispose();
+    plaque.material.map?.dispose();
+    plaque.material.dispose();
+    plaque = undefined;
+  }
   const cover = addDial(false);
   const screen = addDial(true);
   const bounds = new THREE.Box3();
@@ -177,15 +253,29 @@ export function createCompass(
 
   return {
     scene,
+    rim,
     body,
     key,
     strip,
     screen,
-    setDistance(progress: number) {
-      const step = Math.round(progress * 81);
-      if (step === lastStep) return;
-      lastStep = step;
-      drawScreen(displayTexture, step / 81);
+    setReading(reading: Reading) {
+      if (reading.engraving !== inscription) {
+        clearInscription();
+        inscription = reading.engraving;
+        if (inscription) {
+          plaque = makeInscription(inscription);
+          plaque.position.set(0, 0, 16.9).sub(hinge);
+          lid.add(plaque);
+        }
+      }
+      const key = [
+        reading.name,
+        reading.meters,
+        reading.radians.toFixed(2),
+      ].join("|");
+      if (key === previousReading) return;
+      previousReading = key;
+      drawScreen(displayTexture, reading);
     },
     pose(spread: number, opening: number) {
       lid.rotation.x = -opening * THREE.MathUtils.degToRad(112);
@@ -224,6 +314,7 @@ export function createCompass(
       return bounds;
     },
     dispose() {
+      clearInscription();
       environment.dispose();
       for (const { mesh } of meshes) {
         mesh.material.dispose();
