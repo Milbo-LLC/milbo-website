@@ -1,0 +1,378 @@
+.device {
+  /* Keep the viewer still when a part description replaces the list. */
+  overflow-anchor: none;
+  background: radial-gradient(
+    ellipse 44% 58% at 29% 48%,
+    #3c2515 0%,
+    #190f0a 60%,
+    transparent 100%
+  );
+}
+.device-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
+  grid-template-areas: "model ." "model title" "model details" "model .";
+  grid-template-rows: 1fr auto auto 1fr;
+  align-items: center;
+  column-gap: 5%;
+  width: min(90%, 1480px);
+  margin: auto;
+  min-height: 100svh;
+  padding: calc(var(--header) + 3svh) 0 6svh;
+}
+.device-head {
+  grid-area: title;
+  align-self: end;
+}
+.device-head h2 {
+  font-size: clamp(44px, 5vw, 82px);
+  line-height: 1.04;
+}
+.device-head em {
+  color: var(--brass);
+  font-weight: 500;
+}
+.device-head .eyebrow {
+  color: var(--brass);
+  margin-bottom: 18px;
+  white-space: pre;
+  text-transform: uppercase;
+}
+.device-details {
+  grid-area: details;
+  align-self: start;
+}
+.device-details p {
+  font-size: clamp(16px, 1.32vw, 21px);
+  max-width: 40ch;
+  line-height: 1.48;
+  color: #e7d4bf;
+  margin: 16px 0 24px;
+}
+.workbench {
+  grid-area: model;
+  position: relative;
+  height: clamp(510px, 74svh, 850px);
+  max-height: 62vw;
+  display: grid;
+  place-items: center;
+}
+.blueprint {
+  pointer-events: none;
+  position: absolute;
+  width: min(92%, 68svh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #f4ce9226;
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0 14%,
+    #ffe6b911 14.1% 14.27%
+  );
+}
+.blueprint:before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  background: repeating-conic-gradient(
+    #ffde9a4a 0 0.2deg,
+    transparent 0.2deg 3deg
+  );
+  border-radius: 50%;
+  mask-image: radial-gradient(
+    closest-side,
+    transparent calc(100% - 6px),
+    #000 calc(100% - 5px)
+  );
+}
+.device-model,
+.device-model canvas,
+.device-poster,
+.device-orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.device-model canvas {
+  pointer-events: none;
+}
+.device-orbit {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  inset: 4% 7%;
+  height: 92%;
+  width: 86%;
+  border-radius: 12%;
+}
+.device-orbit:active {
+  cursor: grabbing;
+}
+.device-poster {
+  object-fit: contain;
+}
+.device-model [data-pin] {
+  --direction: -1;
+  z-index: 1;
+  position: absolute;
+  translate: calc(-50% + var(--offset) * var(--direction)) -50%;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: #ffdc98;
+  font: 600 12px/1 var(--mono);
+  background: radial-gradient(
+    closest-side,
+    #24180e 68%,
+    #e9ba7dad 70% 73%,
+    transparent 75%
+  );
+  transition: color 0.2s;
+}
+.device-model .pin-right {
+  --direction: 1;
+}
+.device-model [data-pin]:before {
+  position: absolute;
+  content: "";
+  width: calc(var(--offset) * 0.52);
+  height: 1px;
+  top: 50%;
+  background: #ffcd7ca1;
+  pointer-events: none;
+}
+.pin-left:before {
+  left: 86%;
+}
+.pin-right:before {
+  right: 86%;
+}
+.device-model [data-pin]:hover,
+.device-model [data-active] {
+  background: radial-gradient(closest-side, #ffce7c 74%, transparent 77%);
+  color: var(--night);
+}
+.orbit-hint {
+  position: absolute;
+  bottom: -25px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #edd2b3;
+  font: 500 13px/1 var(--ns-sans);
+}
+.orbit-hint button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid #ffedce38;
+}
+.orbit-hint button:hover {
+  color: var(--brass);
+  border-color: currentColor;
+}
+.part-list {
+  border-bottom: 1px solid #ffe4c32b;
+}
+.part-list button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: clamp(10px, 1.4vw, 24px);
+  border-top: 1px solid #ffe4c32b;
+  min-height: clamp(50px, 6.7svh, 74px);
+  font: 600 clamp(17px, 1.38vw, 23px)/1.2 var(--ns-sans);
+  text-align: left;
+  transition: color 0.25s;
+}
+.part-list button span {
+  font: 500 12px/1 var(--mono);
+  color: var(--brass);
+}
+.part-list small {
+  margin-left: auto;
+  font-size: clamp(13px, 1vw, 16px);
+  font-weight: 450;
+  color: #c2af9c;
+}
+.part-list svg {
+  transition: transform 0.25s;
+}
+.part-list button:is(:hover, :focus-visible, [data-active]) {
+  color: var(--brass);
+}
+.part-list button:hover svg {
+  transform: translateX(4px);
+}
+.part-focus h3 {
+  margin-top: 24px;
+  color: var(--brass);
+  font-size: 18px;
+  font-weight: 600;
+}
+.part-focus p {
+  margin-top: 8px;
+  min-height: 4lh;
+}
+.part-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.part-controls .ns-action {
+  min-height: 46px;
+  font-size: 15px;
+}
+.device .part-controls .ns-action:hover {
+  transform: none;
+}
+.part-controls button:not(:first-child) {
+  width: 46px;
+  padding: 0;
+}
+.part-controls button:first-child {
+  margin-right: 12px;
+}
+/* Anchor the controls independently of the number of lines in a title. */
+@media (min-width: 761px) and (min-aspect-ratio: 4/5) {
+  .device-inner:where(:has(.part-focus)) {
+    grid-template-areas: "model title" "model details";
+    grid-template-rows: 1fr 1fr;
+  }
+}
+@media (max-width: 980px) {
+  .device-inner {
+    column-gap: 3%;
+    grid-template-columns: 1.1fr 1fr;
+  }
+  .part-list small {
+    display: none;
+  }
+  .part-list svg {
+    margin-left: auto;
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .device {
+    background: radial-gradient(
+      ellipse 66% 38% at 50% 40%,
+      #392211,
+      #180f0b 65%,
+      transparent
+    );
+  }
+  .device-inner {
+    grid-template-columns: 100%;
+    grid-template-areas: "title" "model" "details";
+    grid-template-rows: auto auto 1fr;
+    min-height: 100svh;
+    padding: calc(var(--header) + 2svh) 0 36px;
+    text-align: center;
+  }
+  .device-head .eyebrow {
+    font-size: 10px;
+    margin-bottom: 10px;
+  }
+  .device-head h2 {
+    font-size: clamp(32px, 8.7vw, 54px);
+  }
+  .workbench {
+    height: clamp(252px, 41svh, 530px);
+    max-height: 96vw;
+    margin-bottom: 32px;
+  }
+  .blueprint {
+    width: min(82%, 38svh);
+  }
+  .device-model [data-pin] {
+    font-size: 10px;
+    width: 36px;
+    height: 36px;
+  }
+  .orbit-hint {
+    bottom: -30px;
+    font-size: 12px;
+  }
+  .device-details p {
+    margin: 14px auto 18px;
+    font-size: 16px;
+  }
+  .part-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 14px;
+  }
+  .part-list button {
+    font-size: clamp(14px, 3.8vw, 18px);
+    min-height: clamp(44px, 6.25svh, 60px);
+    gap: 8px;
+  }
+  .part-list button span {
+    font-size: 10px;
+  }
+  .part-list svg {
+    width: 13px;
+  }
+  .part-focus h3 {
+    margin-top: 14px;
+    font-size: 16px;
+  }
+  .part-focus p {
+    margin-top: 6px;
+  }
+  .part-controls {
+    justify-content: center;
+  }
+}
+.device-annotations {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+  font: 600 12px var(--ns-sans);
+  fill: #ffddab;
+  filter: drop-shadow(0 1px 2px #12050088);
+}
+
+.device-model:not([data-assembled]) [data-pin] {
+  visibility: hidden;
+}
+
+@media (max-height: 720px) and (max-width: 760px) {
+  .device-inner {
+    padding-top: calc(var(--header) + 4px);
+    padding-bottom: 12px;
+  }
+  .device-head h2 {
+    font-size: min(8vw, 32px);
+  }
+  .workbench {
+    height: 37svh;
+    margin-bottom: 30px;
+  }
+  .blueprint {
+    width: min(82%, 33svh);
+  }
+  .device-details p {
+    font-size: 14px;
+    margin: 8px auto 12px;
+    line-height: 1.35;
+  }
+  .part-list button {
+    min-height: 42px;
+  }
+  .part-focus h3 {
+    font-size: 15px;
+    margin-top: 7px;
+  }
+  .part-focus p {
+    margin-top: 3px;
+  }
+}

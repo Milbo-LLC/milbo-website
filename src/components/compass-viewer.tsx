@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import type { mountCompass, View } from "./compass-stage";
 import { mountField } from "./night-field";
 
-const chapters = [
+type Chapter = [title: string, description: string, eyebrow: string];
+const defaultChapters: Chapter[] = [
   ["North Star", "A compass for finding friends.", "01 — Find your people"],
   ["Closer.", "Follow the arrow back to Alex.", "02 — Follow the arrow"],
   ["Inside.", "Six layers, from lid to rear tray.", "03 — Built by hand"],
@@ -20,7 +21,11 @@ const movement: Record<string, [number, number]> = {
   ArrowDown: [0, 24],
 };
 
-export function CompassViewer() {
+export function CompassViewer({
+  chapters = defaultChapters,
+}: {
+  chapters?: Chapter[];
+}) {
   const reel = useRef<HTMLElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const hit = useRef<HTMLDivElement>(null);
