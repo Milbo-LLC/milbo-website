@@ -6,6 +6,7 @@ import {
   Box,
   Pause,
   Play,
+  Rotate3D,
   RotateCcw,
   Volume2,
   VolumeX,
@@ -50,6 +51,7 @@ export function Concert() {
   const [inspection, setInspection] = useState<View["inspection"]>(null);
   const [progress, setProgress] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [hasRotated, setHasRotated] = useState(false);
 
   const act = inspection
     ? 0
@@ -453,6 +455,7 @@ export function Concert() {
               onPointerMove={(event) => {
                 const from = pointer.current;
                 if (!from || event.pointerId !== from.id) return;
+                setHasRotated(true);
                 viewer.current?.rotate(
                   event.clientX - from.x,
                   event.clientY - from.y,
@@ -465,11 +468,21 @@ export function Concert() {
                 const delta = directions[event.key];
                 if (delta) {
                   event.preventDefault();
+                  setHasRotated(true);
                   pause();
                   viewer.current?.rotate(...delta);
                 }
               }}
             />
+            {loaded === "ready" &&
+              !hasRotated &&
+              !inspection &&
+              act === 0 &&
+              !playing && (
+                <span aria-hidden className="rotate-cue">
+                  <Rotate3D size={17} /> Drag to rotate
+                </span>
+              )}
           </div>
           {act === 2 && <Keepsake crew={crew} />}
           {!inspection && act === 0 && (

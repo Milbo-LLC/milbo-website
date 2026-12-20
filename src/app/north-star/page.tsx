@@ -2,21 +2,13 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  BatteryCharging,
-  Hand,
-  Layers,
-  PenLine,
-  Power,
-  Radio,
-  Smartphone,
-  Vibrate,
-} from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { Device } from "@/components/north-star/device";
 import { Concert } from "@/components/north-star/concert";
 import { Places } from "@/components/north-star/places";
 import "./north-star.css";
 import "./concert.css";
+import "./device.css";
 
 const fraunces = localFont({
   src: [
@@ -38,69 +30,35 @@ const hanken = localFont({
 export const metadata: Metadata = {
   title: "North Star — A compass that points to your friends",
   description:
-    "North Star is a small brass compass from Milbo. Make a group, pick a friend, and follow the arrow, at festivals, concerts, theme parks, game day, or anywhere your people wander.",
+    "North Star is a pocket compass that points to your friends. Make a group, pick a friend, and follow the arrow, at festivals, concerts, theme parks, game day, or anywhere your people wander.",
 };
-
-const features = [
-  {
-    icon: Smartphone,
-    spec: "1.8″ touchscreen",
-    title: "One glance, one arrow.",
-    body: "A bonded glass touchscreen shows who you're following, which way they are and how far.",
-  },
-  {
-    icon: Hand,
-    spec: "Hinged lid",
-    title: "Open it to find them.",
-    body: "A friction hinge and a snap latch give it the feel of a real pocket compass.",
-  },
-  {
-    icon: Vibrate,
-    spec: "Haptics + speaker",
-    title: "Feel the way.",
-    body: "A vibration motor and a tiny piezo speaker let a nudge reach someone's hand.",
-  },
-  {
-    icon: Radio,
-    spec: "2.4 GHz radio",
-    title: "Built to connect.",
-    body: "An ESP32‑C3 and a dedicated antenna keep every compass in your group talking.",
-  },
-  {
-    icon: BatteryCharging,
-    spec: "500 mAh · USB‑C",
-    title: "Charge it like everything else.",
-    body: "A protected rechargeable cell that tops up from the same cable as your phone.",
-  },
-  {
-    icon: Power,
-    spec: "Power slider",
-    title: "Off means off.",
-    body: "A curved thumb slider with an internal shutter, so it never wakes in your bag.",
-  },
-  {
-    icon: PenLine,
-    spec: "Engraving area",
-    title: "Make it theirs.",
-    body: "A satin lid with room for a name, a date, or a place you'll meet again.",
-  },
-  {
-    icon: Layers,
-    spec: "113 parts",
-    title: "Six layers deep.",
-    body: "Lid, touchscreen, shell, circuit board, battery and rear tray, held by four nylon screws.",
-  },
-];
 
 export default function NorthStarPage() {
   return (
     <div className={`ns ${fraunces.variable} ${hanken.variable}`}>
       <header className="masthead">
         <div className="content-width">
-          <Link href="/" className="wordmark" aria-label="Milbo home">
-            <Image src="/logo.svg" width={40} height={40} alt="" />
-            <span>milbo</span>
-          </Link>
+          <a
+            href="#concert"
+            className="north-mark"
+            aria-label="North Star, back to the concert"
+          >
+            <svg viewBox="-24 -24 48 48" width="40" height="40" aria-hidden>
+              <circle r="16" fill="none" stroke="currentColor" opacity=".55" />
+              <path
+                fill="currentColor"
+                d="M0 -24 4 -4 21 0 4 4 0 22 -4 4 -21 0 -4 -4Z"
+              />
+              <path
+                fill="var(--brass)"
+                d="M0 -24V0L4 -4ZM21 0H0L4 4ZM0 22V0L-4 4ZM-21 0H0L-4 -4Z"
+              />
+              <circle r="2.8" fill="#241511" />
+            </svg>
+            <span>
+              North <em>Star</em>
+            </span>
+          </a>
           <nav aria-label="North Star">
             <a href="#groups">Groups</a>
             <a href="#places">Places</a>
@@ -114,46 +72,7 @@ export default function NorthStarPage() {
       <main>
         <Concert />
         <Places />
-        <section id="device" className="device" aria-labelledby="device-title">
-          <div className="device-head">
-            <span className="eyebrow">The device</span>
-            <h2 id="device-title">Inside a pocket compass.</h2>
-          </div>
-          <div className="device-visual">
-            <Image
-              src="/north-star/scene-2.webp"
-              alt="North Star separated into its six layers, from lid to rear tray"
-              width={950}
-              height={650}
-              sizes="(max-width: 760px) 92vw, 60vw"
-            />
-            <ol className="layers" aria-label="Layers, top to bottom">
-              {[
-                "Lid",
-                "Touchscreen",
-                "Front shell",
-                "Circuit board",
-                "Battery",
-                "Rear tray",
-              ].map((layer, index) => (
-                <li key={layer}>
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  {layer}
-                </li>
-              ))}
-            </ol>
-          </div>
-          <ul className="features">
-            {features.map(({ icon: Icon, spec, title, body }) => (
-              <li key={spec}>
-                <Icon aria-hidden />
-                <span className="eyebrow">{spec}</span>
-                <h3>{title}</h3>
-                <p>{body}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <Device />
         <section id="updates" className="finale" aria-labelledby="finale-title">
           <span className="eyebrow">North Star · Coming soon</span>
           <h2 id="finale-title">
@@ -172,11 +91,11 @@ export default function NorthStarPage() {
         </section>
       </main>
       <footer className="content-width">
-        <span className="signature">
-          <Image src="/logo.svg" width={28} height={28} alt="" />©{" "}
-          {new Date().getFullYear()} Milbo LLC
-        </span>
-        <Link href="/">Milbo home</Link>
+        <Link href="/" className="wordmark" aria-label="Milbo home">
+          <Image src="/logo.svg" width={32} height={25} alt="" />
+          <span>milbo</span>
+        </Link>
+        <span>© {new Date().getFullYear()} Milbo LLC</span>
         <a href="mailto:hello@milbo.co">
           hello@milbo.co <ArrowUpRight size={16} aria-hidden />
         </a>

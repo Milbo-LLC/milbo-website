@@ -10,15 +10,19 @@ const layers = {
   Battery: -49,
   "Rear tray": -73,
 };
-type Layer = keyof typeof layers;
+export type Layer = keyof typeof layers;
 
+// The concert and device explorer use the same read-only geometry.
+let assembly: ArrayBuffer | undefined;
 export async function loadAssembly(signal: AbortSignal) {
+  if (assembly) return assembly;
   const response = await fetch("/north-star/rev1.bin", { signal });
   if (!response.ok || !response.body)
     throw new Error("North Star model unavailable");
-  return new Response(
+  assembly = await new Response(
     response.body.pipeThrough(new DecompressionStream("gzip")),
   ).arrayBuffer();
+  return assembly;
 }
 
 type Engraving = { group: string; names: string[] };
@@ -258,6 +262,14 @@ export function createCompass(
     key,
     strip,
     screen,
+    layerMeshes(layer: Layer): THREE.Mesh[] {
+      const group: THREE.Mesh[] = meshes
+        .filter((part) => part.layer === layer && !part.routing)
+        .map((part) => part.mesh);
+      if (layer === "Lid") group.push(cover);
+      if (layer === "Touchscreen") group.push(screen);
+      return group;
+    },
     setReading(reading: Reading) {
       if (reading.engraving !== inscription) {
         clearInscription();
@@ -277,14 +289,14 @@ export function createCompass(
       previousReading = key;
       drawScreen(displayTexture, reading);
     },
-    pose(spread: number, opening: number) {
+    pose(spread: number, opening: number, offsets = layers) {
       lid.rotation.x = -opening * THREE.MathUtils.degToRad(112);
       lid.position.copy(hinge);
-      lid.position.z += layers.Lid * spread;
-      screen.position.z = 16.59 + layers.Touchscreen * spread;
+      lid.position.z += offsets.Lid * spread;
+      screen.position.z = 16.59 + offsets.Touchscreen * spread;
       bounds.makeEmpty();
       for (const { mesh, layer, routing } of meshes) {
-        if (layer !== "Lid") mesh.position.z = layers[layer] * spread;
+        if (layer !== "Lid") mesh.position.z = offsets[layer] * spread;
         if (routing) {
           mesh.visible = spread < 0.1;
           mesh.material.opacity = Math.max(0, 1 - spread * 10);
@@ -297,7 +309,7 @@ export function createCompass(
         const vertical = 29 * Math.sin(angle);
         bounds.expandByPoint(
           sample
-            .set(horizontal, vertical, layers["Rear tray"] * spread)
+            .set(horizontal, vertical, offsets["Rear tray"] * spread)
             .applyMatrix4(body.matrixWorld),
         );
         bounds.expandByPoint(

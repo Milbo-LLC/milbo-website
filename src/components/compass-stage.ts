@@ -30,9 +30,8 @@ export function storyPose(progress: number) {
   };
 }
 
-export async function mountCompass(
+export async function createStage(
   host: HTMLDivElement,
-  hit: HTMLDivElement,
   signal: AbortSignal,
   unavailable: () => void,
 ) {
@@ -59,6 +58,30 @@ export async function mountCompass(
   const canvas = renderer.domElement;
   host.append(canvas);
   canvas.addEventListener("webglcontextlost", unavailable, { signal });
+  signal.addEventListener(
+    "abort",
+    () => {
+      canvas.remove();
+      model.dispose();
+      renderer.dispose();
+    },
+    { once: true },
+  );
+  return { renderer, camera, model };
+}
+
+export async function mountCompass(
+  host: HTMLDivElement,
+  hit: HTMLDivElement,
+  signal: AbortSignal,
+  unavailable: () => void,
+) {
+  const { renderer, camera, model } = await createStage(
+    host,
+    signal,
+    unavailable,
+  );
+  signal.throwIfAborted();
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const aim = new THREE.Quaternion(),
     rotation = new THREE.Quaternion(),
@@ -214,9 +237,6 @@ export async function mountCompass(
     () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
-      canvas.remove();
-      model.dispose();
-      renderer.dispose();
     },
     { once: true },
   );
