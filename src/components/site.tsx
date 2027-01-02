@@ -1,7 +1,13 @@
 import Link from "next/link";
+import {
+  ProductsIcon,
+  AboutIcon,
+  UpdatesIcon,
+  SupportIcon,
+  LetterIcon,
+} from "./nav-icons";
 import { Brand } from "./brand";
 import { ArrowUpRight } from "lucide-react";
-import { Contact } from "./contact";
 
 export function ExternalLink({
   href,
@@ -32,17 +38,31 @@ export function Header() {
   return (
     <header id="top">
       <a className="skip" href="#main">
-        Skip to content
+        skip to content
       </a>
       <div className="wrap masthead">
         <Brand />
         <nav aria-label="Main">
-          <Link href="/#products">Products</Link>
-          <Link href="/#studio">Studio</Link>
-          <Link href="/#labs">Labs</Link>
-          <a href="/support">Support</a>
+          <Link href="/#products">
+            <ProductsIcon />
+            products
+          </Link>
+          <Link href="/#about">
+            <AboutIcon />
+            about
+          </Link>
+          <Link href="/#updates">
+            <UpdatesIcon />
+            updates
+          </Link>
+          <a href="/support">
+            <SupportIcon />
+            support
+          </a>
         </nav>
-        <Contact />
+        <Link className="pill" href="/contact">
+          get in touch <LetterIcon />
+        </Link>
       </div>
     </header>
   );
@@ -54,38 +74,38 @@ export function Footer() {
       <div className="wrap links">
         <div>
           <Brand />
-          <p>© {new Date().getFullYear()} Milbo</p>
-          <p>Salem, Massachusetts</p>
+          <p>© {new Date().getFullYear()} milbo</p>
+          <p>salem, massachusetts</p>
         </div>
         <div>
-          <h3>Moola</h3>
-          <ExternalLink href="https://moola.so/demo">Demo</ExternalLink>
-          <ExternalLink href="https://moola.so/support">Support</ExternalLink>
-          <ExternalLink href="https://moola.so/privacy">Privacy</ExternalLink>
-          <ExternalLink href="https://moola.so/terms">Terms</ExternalLink>
+          <h3>moola</h3>
+          <ExternalLink href="https://moola.so/demo">demo</ExternalLink>
+          <ExternalLink href="https://moola.so/support">support</ExternalLink>
+          <ExternalLink href="https://moola.so/privacy">privacy</ExternalLink>
+          <ExternalLink href="https://moola.so/terms">terms</ExternalLink>
         </div>
         <div>
-          <h3>Chimebar</h3>
+          <h3>chimebar</h3>
           <ExternalLink href="https://chimebar.com/setup.html">
-            Setup guide
+            setup guide
           </ExternalLink>
           <ExternalLink href="https://github.com/Milbo-LLC/chimebar">
             GitHub
           </ExternalLink>
           <ExternalLink href="https://chimebar.com/support.html">
-            Support
+            support
           </ExternalLink>
           <ExternalLink href="https://chimebar.com/privacy.html">
-            Privacy
+            privacy
           </ExternalLink>
         </div>
         <div>
-          <h3>Milbo</h3>
-          <Link href="/#updates">Updates</Link>
-          <a href="/privacy">Site privacy</a>
-          <a href="/security">Security</a>
+          <h3>milbo</h3>
+          <Link href="/#updates">updates</Link>
+          <a href="/privacy">site privacy</a>
+          <a href="/security">security</a>
           <a id="contact" href="/contact">
-            Contact
+            contact
           </a>
           <ExternalLink href="https://github.com/Milbo-LLC">
             GitHub

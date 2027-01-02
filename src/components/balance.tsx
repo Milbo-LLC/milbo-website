@@ -16,10 +16,15 @@ const dollars = new Intl.NumberFormat("en-US", {
 
 export function Balance() {
   const [period, setPeriod] = useState<keyof typeof periods>("1Y");
+  const [exploring, setExploring] = useState(false);
   const values = history.slice(-periods[period]);
   const low = Math.min(...values);
   const high = Math.max(...values);
   const [sample, setSample] = useState<number | null>(null);
+  function scrub(index: number) {
+    setExploring(false);
+    setSample(index);
+  }
   const last = values.length - 1;
   const index = sample ?? last;
   const amount = values[index];
@@ -49,6 +54,7 @@ export function Balance() {
               data-action="period"
               aria-pressed={key === period}
               onClick={() => {
+                setExploring(true);
                 setPeriod(key);
                 setSample(null);
               }}
@@ -76,20 +82,34 @@ export function Balance() {
             stroke="#e3e9e5"
             strokeDasharray="3 4"
           />
-          <path d={path + " V116H0Z"} fill="url(#fill)" />
-          <path
-            d={path}
-            stroke="currentColor"
-            fill="none"
-            strokeWidth="3"
-            strokeLinejoin="round"
-          />
+          <g key={period} className={exploring ? "plot" : undefined}>
+            <path d={path + " V116H0Z"} fill="url(#fill)" />
+            <path
+              d={path}
+              stroke="currentColor"
+              fill="none"
+              strokeWidth="3"
+              strokeLinejoin="round"
+              pathLength="1"
+            />
+          </g>
           <path
             d={`M${pointX} ${pointY}V116`}
             stroke="currentColor"
             opacity=".4"
             strokeDasharray="3 3"
           />
+          {exploring && (
+            <circle
+              key={"ping-" + period}
+              className="chart-ping"
+              cx={pointX}
+              cy={pointY}
+              r="5"
+              fill="none"
+              stroke="currentColor"
+            />
+          )}
           <circle cx={pointX} cy={pointY} r="5" fill="currentColor" />
         </svg>
         <input
@@ -99,11 +119,11 @@ export function Balance() {
           min={0}
           max={last}
           value={index}
-          onChange={(e) => setSample(e.target.valueAsNumber)}
+          onChange={(e) => scrub(e.target.valueAsNumber)}
           onPointerMove={(e) => {
             if (e.pointerType !== "mouse" || e.buttons) return;
             const rect = e.currentTarget.getBoundingClientRect();
-            setSample(
+            scrub(
               Math.round(
                 Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) *
                   last,

@@ -1,30 +1,36 @@
 import { pageMetadata } from "@/lib/metadata";
-import { ArrowRight } from "lucide-react";
+import { ExternalLink } from "@/components/site";
+
 export const metadata = pageMetadata(
-  "Support",
-  "Find help with Moola or Chimebar, or contact the Milbo studio.",
+  "support",
+  "Get help with moola, chimebar, or a question for Milbo.",
   "/support",
 );
+
 export default function Support() {
   return (
-    <main id="main" className="wrap info">
+    <main id="main" className="wrap info support">
       <h1>
-        Product support<span>.</span>
+        product support<span>.</span>
       </h1>
-      <p>
-        Choose a product to find setup guides, customer support, and release
-        notes.
-      </p>
+      <p>choose a product to open its help page.</p>
       <div className="support-grid">
-        <a href="/products/moola" className="moola">
-          Moola <ArrowRight />
-        </a>
-        <a href="/products/chimebar" className="chimebar">
-          Chimebar <ArrowRight />
-        </a>
+        <ExternalLink href="https://moola.so/support" className="moola">
+          <span>
+            moola<small>accounts, bank connections, and financial data</small>
+          </span>
+        </ExternalLink>
+        <ExternalLink
+          href="https://chimebar.com/support.html"
+          className="chimebar"
+        >
+          <span>
+            chimebar<small>Mac setup, coding agents, and notifications</small>
+          </span>
+        </ExternalLink>
       </div>
       <p>
-        Something else? <a href="/contact">Contact Milbo</a> or{" "}
+        need help with something else? <a href="/contact">get in touch</a> or{" "}
         <a href="/security">report a security issue</a>.
       </p>
     </main>

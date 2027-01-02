@@ -15,10 +15,10 @@ export function ProductPage({
     <main id="main" className="wrap product-page">
       <div>
         <Link href="/#products" className="text-link">
-          ← All products
+          ← all products
         </Link>
         <h1>
-          {name}
+          {name.toLowerCase()}
           <span>.</span>
         </h1>
         <p>{description}</p>

@@ -2,7 +2,7 @@ import { ProductPage } from "@/components/product-page";
 import { Balance } from "@/components/balance";
 import { pageMetadata } from "@/lib/metadata";
 const description =
-  "Personal finance by Milbo. Track your net worth and set goals across your accounts. Try Moola with sample data, or find help with your workspace.";
+  "track your net worth across bank accounts, investments, and debts. set a goal and see how close you are on the web, desktop, or mobile.";
 export const metadata = pageMetadata(
   "Moola",
   description,
@@ -15,11 +15,11 @@ export default function Moola() {
       name="Moola"
       description={description}
       links={[
-        ["Visit Moola", "https://moola.so/"],
-        ["Try the demo", "https://moola.so/demo"],
-        ["Moola support", "https://moola.so/support"],
-        ["Release notes", "https://blog.moola.so/changelog"],
-        ["Privacy", "https://moola.so/privacy"],
+        ["visit moola", "https://moola.so/"],
+        ["try the demo", "https://moola.so/demo"],
+        ["moola support", "https://moola.so/support"],
+        ["release notes", "https://blog.moola.so/changelog"],
+        ["privacy", "https://moola.so/privacy"],
       ]}
     >
       <Balance />
