@@ -1,21 +1,20 @@
 import type { Metadata } from "next";
+import { Header, Footer } from "@/components/site";
+
 import "./globals.css";
-
-const title = "Milbo — Product Design & Engineering";
+const title = "Milbo — Independent Design & Engineering Studio";
 const description =
-  "Milbo is an independent software studio in Salem, Massachusetts. We design, build, and support our own products, starting with Moola and Chimebar.";
-
+  "Milbo designs, builds, and supports its own products in Salem, Massachusetts. Explore Moola, Chimebar, and our open-source work.";
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.milbo.co"),
-  title,
+  title: { default: title, template: "%s | Milbo" },
   description,
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
+    url: "/",
     siteName: "Milbo",
     title,
     description,
-    url: "/",
     images: [
       { url: "/milbo-social.png", width: 1200, height: 630, alt: title },
     ],
@@ -27,7 +26,6 @@ export const metadata: Metadata = {
     images: ["/milbo-social.png"],
   },
 };
-
 export default function RootLayout({
   children,
 }: {
@@ -35,7 +33,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <Header />
+        {children}
+        <Footer />
+      </body>
     </html>
   );
 }

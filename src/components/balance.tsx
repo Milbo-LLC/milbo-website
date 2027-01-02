@@ -19,7 +19,14 @@ export function Balance() {
   const values = history.slice(-periods[period]);
   const low = Math.min(...values);
   const high = Math.max(...values);
-  const amount = values[values.length - 1];
+  const [sample, setSample] = useState<number | null>(null);
+  const last = values.length - 1;
+  const index = sample ?? last;
+  const amount = values[index];
+  const change = amount - values[0];
+  const pointX = (index / last) * 360;
+  const pointY = 101 - ((amount - low) / (high - low)) * 90;
+  const label = index === last ? "Latest" : (last - index) * 2 + " weeks ago";
   const path = values
     .map((val, i) => {
       const x = (i / (values.length - 1)) * 360;
@@ -39,8 +46,12 @@ export function Balance() {
             <button
               key={key}
               type="button"
+              data-action="period"
               aria-pressed={key === period}
-              onClick={() => setPeriod(key)}
+              onClick={() => {
+                setPeriod(key);
+                setSample(null);
+              }}
             >
               {key}
             </button>
@@ -48,32 +59,66 @@ export function Balance() {
         </div>
       </div>
       <strong>{dollars.format(amount)}</strong>
-      <p aria-live="polite">
-        +{dollars.format(amount - values[0])}{" "}
-        <span>over {period.toLowerCase()}</span>
+      <p>
+        {change > 0 ? "+" : ""}
+        {dollars.format(change)} <span> · {label}</span>
       </p>
-      <svg viewBox="-6 0 372 116" aria-hidden="true">
-        <defs>
-          <linearGradient id="fill" x2="0" y2="1">
-            <stop stopColor="#41a474" stopOpacity=".29" />
-            <stop offset="1" stopColor="#41a474" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M0 20H360M0 56H360M0 92H360"
-          stroke="#e3e9e5"
-          strokeDasharray="3 4"
+      <div className="chart">
+        <svg viewBox="-6 0 372 116" aria-hidden="true">
+          <defs>
+            <linearGradient id="fill" x2="0" y2="1">
+              <stop stopColor="#41a474" stopOpacity=".29" />
+              <stop offset="1" stopColor="#41a474" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0 20H360M0 56H360M0 92H360"
+            stroke="#e3e9e5"
+            strokeDasharray="3 4"
+          />
+          <path d={path + " V116H0Z"} fill="url(#fill)" />
+          <path
+            d={path}
+            stroke="currentColor"
+            fill="none"
+            strokeWidth="3"
+            strokeLinejoin="round"
+          />
+          <path
+            d={`M${pointX} ${pointY}V116`}
+            stroke="currentColor"
+            opacity=".4"
+            strokeDasharray="3 3"
+          />
+          <circle cx={pointX} cy={pointY} r="5" fill="currentColor" />
+        </svg>
+        <input
+          type="range"
+          aria-label="Explore sample net worth"
+          aria-valuetext={label + ", " + dollars.format(amount)}
+          min={0}
+          max={last}
+          value={index}
+          onChange={(e) => setSample(e.target.valueAsNumber)}
+          onPointerMove={(e) => {
+            if (e.pointerType !== "mouse" || e.buttons) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            setSample(
+              Math.round(
+                Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) *
+                  last,
+              ),
+            );
+          }}
+          onPointerLeave={(e) => {
+            if (
+              e.pointerType === "mouse" &&
+              !e.currentTarget.matches(":focus-visible")
+            )
+              setSample(null);
+          }}
         />
-        <path d={path + " V116H0Z"} fill="url(#fill)" />
-        <path
-          d={path}
-          stroke="currentColor"
-          fill="none"
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
-        <circle cx="360" cy="11" r="5" fill="currentColor" />
-      </svg>
+      </div>
     </div>
   );
 }
