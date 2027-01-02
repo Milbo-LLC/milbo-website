@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { Brand } from "./brand";
 import { ArrowUpRight } from "lucide-react";
 import { Contact } from "./contact";
 
@@ -25,15 +25,6 @@ export function ExternalLink({
       {children} <ArrowUpRight size={16} aria-hidden />
       <span className="visually-hidden"> (opens in a new tab)</span>
     </a>
-  );
-}
-
-function Brand() {
-  return (
-    <Link className="brand" href="/#top" aria-label="Milbo home">
-      <Image src="/logo.svg" alt="" width={40} height={31} />
-      milbo
-    </Link>
   );
 }
 
