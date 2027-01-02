@@ -1,3 +1,6 @@
+@import "./motion.css";
+@import "./buttons.css";
+
 @font-face {
   font-family: Geist;
   font-weight: 100 900;
@@ -21,6 +24,15 @@ h2,
 h3,
 p {
   margin: 0;
+}
+body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+main.wrap {
+  flex: 1;
+  margin-block: 0;
 }
 body {
   background: var(--paper);
@@ -99,44 +111,16 @@ footer {
   grid-template-columns: 1fr auto 1fr;
   min-height: 94px;
 }
-nav {
-  gap: 38px;
-  font-weight: 500;
-}
-.masthead > .pill {
-  justify-self: end;
-  background: #fbfaf6;
-  color: #1b1d1b;
-}
-.masthead > .pill:hover {
-  background: #e8e8de;
-}
 article {
   scroll-margin: 20px;
 }
-.pill {
-  color: white;
-  background: var(--ink);
-  border-radius: 99px;
-  padding: 0 20px;
-  gap: 11px;
-  min-height: 44px;
-  width: fit-content;
-  font-size: 15px;
-  font-weight: 525;
-  transition: background 0.2s;
-}
-.pill:hover {
-  background: #40433d;
-}
-a:where(:not(.brand)) svg {
+a:where(:not(.brand, .pill, nav a)) svg {
   transition: transform 0.2s;
   flex-shrink: 0;
 }
-a:where(:not(.brand)):hover svg {
+a:where(:not(.brand, .pill, nav a)):hover svg {
   transform: translate(2px, -2px);
 }
-nav a:hover,
 footer a:not(.brand):hover,
 .text-link:hover {
   text-decoration: underline;
@@ -300,31 +284,15 @@ article > p {
     --accent: #ff7946;
     color-scheme: dark;
   }
-  .pill {
-    background: #f8f7f2;
-    color: #1b1d19;
-  }
-  .pill:hover {
-    background: #d7dbd1;
-  }
   .moola,
   .chimebar {
     --ink: #1b1d19;
     color: var(--ink);
   }
-  article .pill {
-    background: var(--ink);
-    color: white;
-  }
-  article .pill:hover {
-    background: #40433d;
-  }
   .key-scene .key-hint {
     color: #faf9f5;
   }
-  .lab-title svg {
-    color: var(--accent);
-  }
+
   .keys #grid path {
     stroke: #beb9ac;
   }
@@ -389,6 +357,9 @@ article > p {
   align-items: baseline;
   flex-wrap: wrap;
 }
+#about {
+  scroll-margin: 64px;
+}
 .studio {
   padding: clamp(60px, 7vw, 96px) 0;
 }
@@ -416,8 +387,7 @@ article > p {
   gap: 6%;
   margin-top: 46px;
 }
-.disciplines h3,
-.news h3 {
+.disciplines h3 {
   font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.03em;
@@ -426,8 +396,7 @@ article > p {
   width: 160px;
   margin: 0 0 16px -12px;
 }
-.disciplines p,
-.news p {
+.disciplines p {
   color: var(--muted);
   margin-top: 8px;
   max-width: 46ch;
@@ -439,12 +408,11 @@ article > p {
   padding: 56px 0;
 }
 .news h2 {
-  margin-bottom: 28px;
+  margin-top: 12px;
 }
-.news > div {
+.news {
   scroll-margin: 32px;
 }
-.lab-title,
 .release,
 .reach,
 .support-grid a,
@@ -453,13 +421,7 @@ article > p {
   align-items: center;
   gap: 10px;
 }
-.lab-title svg {
-  flex-shrink: 0;
-  color: #be4018;
-}
-.news .text-link {
-  margin-top: 12px;
-}
+
 .release,
 .reach,
 .support-grid a,
@@ -502,7 +464,6 @@ article > p {
 }
 .text-link,
 .copy,
-.close,
 .sound {
   min-height: 44px;
 }
@@ -510,7 +471,6 @@ article > p {
   position: relative;
 }
 .sound,
-.close,
 .copy {
   border: 0;
   color: inherit;
@@ -529,7 +489,6 @@ article > p {
   color: var(--muted);
 }
 .sound:hover,
-.close:hover,
 .copy:hover,
 .sound[aria-pressed="true"] {
   background: #8882;
@@ -545,12 +504,6 @@ article > p {
   .product-key:hover .glint,
   .product-key:hover .key-hint {
     opacity: 1;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .keys:has([data-pressing]) .wire {
-    filter: drop-shadow(0 0 4px #ff6a00);
-    stroke-width: 3;
   }
 }
 .chart {
@@ -672,8 +625,7 @@ article > p {
   color: var(--muted);
   text-wrap: pretty;
 }
-.info p a,
-.contact-options p a {
+.info p a {
   text-decoration: underline;
   text-underline-offset: 4px;
   color: var(--ink);
@@ -711,58 +663,149 @@ article > p {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-dialog {
-  background: var(--paper);
-  color: var(--ink);
-  border: 0;
-  border-radius: 24px;
-  padding: 0;
-  width: min(94%, 460px);
+
+.support-grid a {
+  align-items: flex-start;
 }
-dialog::backdrop {
-  background: #161a17a6;
-  backdrop-filter: blur(5px);
+.support-grid svg {
+  margin-top: 9px;
 }
-.dialog-content {
-  padding: clamp(22px, 4vw, 36px);
-}
-.close {
-  position: absolute;
-  right: 8px;
-  top: 8px;
-}
-.contact-options {
-  margin-top: 28px;
-  max-width: 450px;
-}
-.contact-options label {
-  font-weight: 540;
-}
-.contact-options select {
+.support-grid small {
   display: block;
-  font: inherit;
-  width: 100%;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  margin: 10px 0 20px;
-  background: var(--paper);
-  color: var(--ink);
+  font-size: 16px;
+  font-weight: 440;
+  margin-top: 12px;
 }
-.contact-options .pill,
-.copy {
-  width: 100%;
+main.contact-page {
+  --field: #fff;
+  --edge: #d6d6ce;
+  display: flex;
+  flex-direction: column;
   justify-content: center;
+  max-width: 650px;
+  padding: clamp(38px, 5vw, 76px) 0;
+}
+.contact-heading {
+  text-align: center;
+}
+.contact-heading h1 {
+  font-size: clamp(45px, 5vw, 68px);
+}
+.contact-heading p {
+  font-size: clamp(16px, 1.5vw, 18px);
+  color: var(--muted);
+  margin: 14px auto 0;
+  text-wrap: balance;
+}
+.contact-form {
+  display: grid;
+  gap: 22px;
+  margin-top: 36px;
+  font-size: 15px;
+  font-weight: 565;
+}
+.contact-form input[type="text"],
+.contact-form textarea {
+  background: var(--field);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  box-shadow: 0 2px 4px #21211005;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.contact-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.contact-fields span {
+  font-weight: 420;
+  color: var(--muted);
+}
+.contact-form input[type="text"],
+.contact-form textarea {
+  display: block;
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 430;
+  letter-spacing: -0.015em;
+  margin-top: 8px;
+  padding: 13px 16px;
+}
+.contact-form textarea {
+  resize: vertical;
+  min-height: 125px;
+}
+.contact-form ::placeholder {
+  color: #70716a;
+}
+.contact-form :is(input[type="text"], textarea, button):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  outline-offset: 2px;
+  border-color: var(--accent);
+}
+.contact-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.contact-actions .pill {
+  border: none;
+  min-height: 50px;
+  padding-inline: 24px;
 }
 .copy {
-  margin-top: 5px;
-  font-size: 15px;
-}
-.contact-options p {
-  font-size: 15px;
+  font-size: 14px;
+  font-weight: 500;
+  margin-left: -10px;
+  padding: 0 10px;
   color: var(--muted);
-  margin: 18px 0 0;
+}
+.contact-notice:empty {
+  display: none;
+}
+.contact-notice {
+  font-size: 15px;
+  font-weight: 410;
+  color: var(--muted);
   text-align: center;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+@media (prefers-color-scheme: dark) {
+  main.contact-page {
+    --field: #232522;
+    --edge: #474942;
+  }
+  .contact-form ::placeholder {
+    color: #acaea6;
+  }
+}
+@media (max-width: 560px) {
+  .contact-fields {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .contact-form {
+    gap: 18px;
+    margin-top: 26px;
+  }
+  .contact-actions {
+    flex-direction: column-reverse;
+    gap: 6px;
+  }
+  .contact-actions .pill {
+    width: 100%;
+    justify-content: center;
+  }
+  .copy {
+    margin: 0;
+  }
 }
 .links {
   padding: 42px 0 54px;
@@ -854,9 +897,6 @@ footer svg {
   .intro {
     padding: 38px 0;
   }
-  nav {
-    gap: 26px;
-  }
   .links {
     gap: 16px;
   }
@@ -869,18 +909,9 @@ footer svg {
     grid-template-columns: auto 1fr;
     min-height: 76px;
   }
-  header nav {
-    grid-row: 2;
-    grid-column: 1/-1;
-    justify-content: space-between;
-    font-size: 15px;
-  }
-  header nav a {
-    padding: 10px 0 12px;
-  }
   .masthead {
-    padding-top: 14px;
-    row-gap: 4px;
+    padding-block: 14px 17px;
+    row-gap: 14px;
   }
   .pill {
     font-size: 14px;
@@ -948,10 +979,10 @@ footer svg {
   }
   .news {
     padding: 40px 0;
-    gap: 38px;
+    gap: 14px;
   }
   .news h2 {
-    margin-bottom: 18px;
+    margin-bottom: 0;
   }
   .reach {
     padding: 36px 0;
@@ -966,9 +997,6 @@ footer svg {
   .sound {
     bottom: -10px;
     right: -10px;
-  }
-  nav {
-    gap: 8px;
   }
   .title {
     flex-wrap: wrap;

@@ -12,8 +12,8 @@ export default function Privacy() {
         Website privacy<span>.</span>
       </h1>
       <p>
-        This notice covers milbo.co, the website for Milbo, the studio behind
-        Moola and Chimebar.
+        This notice covers milbo.co. Milbo makes Moola and Chimebar. Each
+        product has its own privacy policy.
       </p>
       <h2>Browsing this site</h2>
       <p>
@@ -32,9 +32,10 @@ export default function Privacy() {
       </p>
       <h2>Contacting us</h2>
       <p>
-        Our contact links open your email app. If you send a message, we use
-        your address and the details you provide to respond. Please keep
-        passwords, access tokens, and financial details out of email.
+        The contact form prepares a draft in your email app. You decide when to
+        send it. If you send a message, we use your address and the details you
+        provide to respond. Please keep passwords, access tokens, and financial
+        details out of email.
       </p>
       <h2>Product policies</h2>
       <p>

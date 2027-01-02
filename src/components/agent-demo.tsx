@@ -13,7 +13,7 @@ const steps = [
   {
     status: "Working",
     task: "Running tests",
-    action: "Advance task",
+    action: "See what happens next",
     Icon: Loader,
   },
   {
@@ -45,7 +45,22 @@ export function AgentDemo() {
         <div>
           <strong>Codex</strong>
           <span className={"state step-" + step}>
-            <Icon size={16} />
+            <span className="state-icon">
+              <Icon size={16} />
+              {step === 2 && (
+                <svg
+                  className="rays"
+                  aria-hidden="true"
+                  viewBox="-20 -20 40 40"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                >
+                  <path d="M0 -12V-17 M0 12V17 M12 0H17 M-12 0H-17 M8.5 -8.5 12 -12 M-8.5 8.5 -12 12 M8.5 8.5 12 12 M-8.5 -8.5 -12 -12" />
+                </svg>
+              )}
+            </span>
             {status}
           </span>
         </div>

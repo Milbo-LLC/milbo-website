@@ -1,8 +1,10 @@
 import { Engagement } from "@/components/engagement";
 import Image from "next/image";
-import { ArrowDown, Terminal } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import { Balance } from "@/components/balance";
 import { AgentDemo } from "@/components/agent-demo";
+import { LetterIcon } from "@/components/nav-icons";
+import { Headline } from "@/components/headline";
 import { Keys } from "@/components/keys";
 import { StudioArt } from "@/components/studio-art";
 import { ExternalLink } from "@/components/site";
@@ -12,15 +14,15 @@ export const metadata = { alternates: { canonical: "/" } };
 const disciplines = [
   [
     "Design",
-    "We prototype interactions, from the way a chart responds to a touch to the feel of a physical control.",
+    "we test ideas with working prototypes, right down to how a chart feels under your finger.",
   ],
   [
     "Software",
-    "We build web, mobile, and desktop apps, along with the services that connect them.",
+    "some ideas need a full dashboard. others fit in your menu bar. we build for the web, desktop, and mobile.",
   ],
   [
     "Hardware",
-    "We experiment with circuits, enclosures, and embedded software to bring ideas off the screen.",
+    "we’re prototyping devices to explore which tasks feel better with a physical control.",
   ],
 ] as const;
 const studio = "https://www.milbo.co/#studio";
@@ -65,19 +67,16 @@ export default async function Home() {
       />
       <section className="intro" aria-labelledby="headline">
         <div>
-          <h1 id="headline">
-            We design and
-            <br />
-            build products
-            <br />
-            of our own<span>.</span>
-          </h1>
+          <Headline />
           <p>
-            Milbo is an independent design and engineering studio in Salem,
-            Massachusetts. We build software and prototype hardware.
+            we make things we wish existed.
+            <br />
+            sometimes it’s an app.
+            <br />
+            sometimes it’s a circuit board.
           </p>
           <a className="text-link explore" href="#products">
-            Explore our products <ArrowDown size={17} aria-hidden />
+            explore our products <ArrowDown size={17} aria-hidden />
           </a>
         </div>
         <Keys />
@@ -88,14 +87,14 @@ export default async function Home() {
             <Image src="/moola.svg" width={44} height={44} alt="" />
             <h2>
               <a href="/products/moola" data-action="details">
-                Moola
+                moola
               </a>
             </h2>
-            <span className="badge">Free to start</span>
+            <span className="badge">free to start</span>
           </div>
           <p>
-            Bring your accounts together, track your net worth, and set a
-            financial goal. Check your progress on the web, desktop, or mobile.
+            see what you own, what you owe, and what’s changed since last month.
+            link your accounts or add balances by hand.
           </p>
           <div className="actions">
             <ExternalLink
@@ -103,14 +102,14 @@ export default async function Home() {
               className="pill"
               href="https://moola.so/"
             >
-              Visit Moola
+              visit moola
             </ExternalLink>
             <ExternalLink
               action="demo"
               className="text-link"
               href="https://moola.so/demo"
             >
-              Try the demo
+              try the demo
             </ExternalLink>
           </div>
           <div className="stage">
@@ -122,15 +121,14 @@ export default async function Home() {
             <Image src="/chimebar.svg" width={44} height={44} alt="" />
             <h2>
               <a href="/products/chimebar" data-action="details">
-                Chimebar
+                chimebar
               </a>
             </h2>
             <span className="badge">macOS 14+</span>
           </div>
           <p>
-            Follow seven coding agents from your Mac menu bar. Get an alert when
-            a task needs you. Free and open source, with no account required for
-            local use.
+            follow coding agents from your Mac’s menu bar. get a ping when they
+            finish or need a decision. free and open source.
           </p>
           <div className="actions">
             <ExternalLink
@@ -138,7 +136,7 @@ export default async function Home() {
               className="pill"
               href={mac.download}
             >
-              Download for Mac
+              download for Mac
             </ExternalLink>
             <ExternalLink
               className="text-link"
@@ -156,49 +154,29 @@ export default async function Home() {
       <section className="studio" id="studio" aria-labelledby="about">
         <div className="studio-intro">
           <h2 id="about">
-            Independent
-            <br /> by design<span>.</span>
+            about milbo<span>.</span>
           </h2>
           <p>
-            We make products we want to use. The same studio that sketches the
-            first interface writes the code, answers support questions, and
-            ships the next release.
+            milbo is an independent design and engineering company in salem,
+            massachusetts. we spend an unreasonable amount of time on little
+            things, like how a button feels when you press it.
           </p>
         </div>
         <div className="disciplines">
           {disciplines.map(([kind, description]) => (
             <div key={kind}>
               <StudioArt kind={kind} />
-              <h3>{kind}</h3>
+              <h3>{kind.toLowerCase()}</h3>
               <p>{description}</p>
             </div>
           ))}
         </div>
       </section>
-      <section className="news" aria-label="Studio projects and releases">
-        <div id="labs">
-          <h2>
-            Milbo Labs<span>.</span>
-          </h2>
-          <div className="lab-title">
-            <Terminal size={22} aria-hidden />
-            <h3>Chimebar for Linux workspaces</h3>
-          </div>
-          <p>
-            Running agents on a Linux machine? Our open-source collector brings
-            their activity to Chimebar on your Mac. Cloud sync is in beta.
-          </p>
-          <ExternalLink
-            className="text-link"
-            href="https://github.com/Milbo-LLC/chimebar/tree/main/collector"
-          >
-            Explore the collector
-          </ExternalLink>
-        </div>
-        <div id="updates">
-          <h2>
-            Latest updates<span>.</span>
-          </h2>
+      <section className="news" id="updates" aria-labelledby="updates-heading">
+        <h2 id="updates-heading">
+          product updates<span>.</span>
+        </h2>
+        <div>
           {[mac, moola]
             .sort((a, b) => b.date.localeCompare(a.date))
             .map((item) => (
@@ -220,14 +198,14 @@ export default async function Home() {
       </section>
       <section className="reach">
         <h2>
-          Talk to the studio<span>.</span>
+          have a question<span>?</span>
         </h2>
         <div className="actions">
           <a href="/contact" className="pill">
-            Contact Milbo
+            get in touch <LetterIcon />
           </a>
           <a className="text-link" href="/support">
-            Product support →
+            product support →
           </a>
         </div>
       </section>

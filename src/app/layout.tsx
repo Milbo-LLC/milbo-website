@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { Header, Footer } from "@/components/site";
 
 import "./globals.css";
-const title = "Milbo — Independent Design & Engineering Studio";
+const title = "milbo — push our buttons.";
 const description =
-  "Milbo designs, builds, and supports its own products in Salem, Massachusetts. Explore Moola, Chimebar, and our open-source work.";
+  "milbo is an independent design and engineering company in salem, massachusetts. we make things we wish existed. sometimes it’s an app. sometimes it’s a circuit board.";
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.milbo.co"),
-  title: { default: title, template: "%s | Milbo" },
+  title: { default: title, template: "%s | milbo" },
   description,
   openGraph: {
     type: "website",

@@ -229,6 +229,9 @@ function Keycap({
   );
 }
 
+const moolaTrace = "M126 176.8 36 228.8Q0 249.6 36 270.4L72 291.2";
+const chimebarTrace = "M522 239.2 594 197.6";
+
 export function Keys() {
   const audio = useRef<AudioContext | null>(null);
   const [sound, setSound] = useState(false);
@@ -305,17 +308,30 @@ export function Keys() {
           strokeLinecap="round"
         >
           <path
-            d="M72 291.2 144 332.8Q180 353.6 216 332.8L468 187.2Q504 166.4 468 145.6L396 104Q360 83.2 324 104L108 228.8"
+            d="M72 291.2 144 332.8Q180 353.6 216 332.8L468 187.2Q504 166.4 468 145.6L396 104Q360 83.2 324 104L216 166.4"
             strokeDasharray="5 7"
           />
-          <path d="M216 166.4 432 291.2 576 208" />
+          <path d="M216 166.4 432 291.2" />
+          <path d={moolaTrace} />
+          <path d={chimebarTrace} />
         </g>
         <use href="#cross" x="108" y="62.4" />
         <use href="#cross" x="504" y="83.2" />
         <use href="#cross" x="288" y="374.4" />
         <use href="#cross" x="540" y="353.6" />
         <use href="#port" x="72" y="291.2" />
-        <use href="#port" x="576" y="208" />
+        <use href="#port" x="594" y="197.6" />
+        {/* Only the exposed ends of the two existing traces carry a pulse. */}
+        <g aria-hidden="true" className="traces" fill="none" stroke="#ed5024">
+          <g className="trace-moola">
+            <path pathLength="1" d={moolaTrace} />
+            <ellipse cx="72" cy="291.2" rx="12" ry="7" />
+          </g>
+          <g className="trace-chimebar">
+            <path pathLength="1" d={chimebarTrace} />
+            <ellipse cx="594" cy="197.6" rx="12" ry="7" />
+          </g>
+        </g>
         <Keycap x={189} y={115} id="moola" />
         <Keycap x={425} y={245} id="chimebar" />
       </svg>

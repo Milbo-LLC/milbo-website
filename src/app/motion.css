@@ -1,0 +1,275 @@
+/* A press on the headline starts at its full stop. */
+.headline {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  letter-spacing: inherit;
+  text-align: inherit;
+  touch-action: manipulation;
+}
+.headline span {
+  color: inherit;
+}
+.headline > span > span {
+  display: inline-block;
+  transform-origin: bottom;
+}
+.headline .stop {
+  position: relative;
+  color: transparent;
+}
+.stop::before,
+.stop::after {
+  position: absolute;
+  content: "";
+  left: 50%;
+  bottom: 0.155em;
+  width: 0.145em;
+  height: 0.145em;
+  translate: -50% 0;
+  background: var(--accent);
+  pointer-events: none;
+}
+.stop::after {
+  opacity: 0;
+  background: var(--ink);
+  mask:
+    radial-gradient(ellipse 12% 23% at 34% 50%, black 90%, transparent 100%),
+    radial-gradient(ellipse 12% 23% at 66% 50%, black 90%, transparent 100%);
+  transform: skewX(-12deg);
+}
+.headline:is(:hover, :focus-visible) .stop::before,
+.headline .wave .stop::before {
+  border-radius: 50%;
+}
+.headline:is(:hover, :focus-visible) .stop::after,
+.headline .wave .stop::after {
+  opacity: 1;
+}
+
+.traces {
+  pointer-events: none;
+  stroke-width: 2;
+}
+.traces path {
+  stroke-width: 5;
+  stroke-dasharray: 0.13 1;
+  stroke-linecap: round;
+}
+.traces ellipse {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.traces :is(path, ellipse),
+.chart-ping,
+.rays {
+  opacity: 0;
+}
+.state-icon {
+  position: relative;
+  display: inline-flex;
+}
+.rays {
+  position: absolute;
+  top: -12px;
+  left: -12px;
+  width: 40px;
+  height: 40px;
+  pointer-events: none;
+  mask: linear-gradient(to right, black 0 80%, transparent 85%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .headline .stop {
+    transition: transform 260ms cubic-bezier(0.2, 0.9, 0.34, 1.4);
+  }
+  .stop::before,
+  .stop::after {
+    transition:
+      opacity 130ms,
+      border-radius 150ms;
+  }
+  @media (hover: hover) {
+    .headline:hover .stop {
+      transform: translate(0.075em, -0.1em) scale(1.75);
+    }
+  }
+  .headline:focus-visible .stop {
+    transform: translate(0.075em, -0.1em) scale(1.75);
+  }
+  .headline .wave .stop {
+    animation: dot-hop 740ms;
+  }
+  .headline .wave .stop::after {
+    animation: dot-blink 740ms;
+  }
+  .headline .wave > span:not(.stop) {
+    animation: word-hop 440ms 300ms;
+  }
+  .headline .wave > span:nth-child(2) {
+    animation-delay: 215ms;
+  }
+  .headline .wave > span:nth-child(3) {
+    animation-delay: 130ms;
+  }
+
+  .keys:has([data-product="moola"]:is(:hover, :focus-visible, [data-pressing]))
+    .trace-moola,
+  .keys:has(
+      [data-product="chimebar"]:is(:hover, :focus-visible, [data-pressing])
+    )
+    .trace-chimebar {
+    path {
+      animation: wire-flash 540ms ease-out;
+    }
+    ellipse {
+      animation: port-ping 450ms 380ms ease-out;
+    }
+  }
+  .plot path[stroke] {
+    animation: plot-line 460ms cubic-bezier(0.35, 0.15, 0.3, 1);
+  }
+  .plot path[fill^="url"] {
+    animation: plot-fill 540ms;
+  }
+  .chart-ping {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: port-ping 480ms 380ms ease-out;
+  }
+  .chart svg {
+    overflow: visible;
+  }
+  .step-1 svg {
+    animation: question 520ms ease-in-out;
+  }
+  .step-2 .state-icon > :first-child {
+    animation: pop-check 440ms ease-out;
+  }
+  .step-2 .rays {
+    animation: sparks 490ms ease-out;
+  }
+}
+@keyframes dot-hop {
+  10%,
+  14% {
+    transform: translateX(0.08em) scale(1.85, 1.2);
+    animation-timing-function: cubic-bezier(0.1, 0.65, 0.35, 1);
+  }
+  46% {
+    transform: translate(0.1em, -0.65em) scale(2.15);
+    animation-timing-function: ease-in;
+  }
+  72% {
+    transform: translate(0.08em, 0.045em) scale(1.9, 1.15);
+  }
+  86% {
+    transform: translate(0.075em, -0.145em) scale(1.65, 1.9);
+  }
+}
+@keyframes dot-blink {
+  35%,
+  58% {
+    scale: 1;
+  }
+  43%,
+  50% {
+    scale: 1 0.13;
+  }
+}
+@keyframes word-hop {
+  12% {
+    transform: scaleY(0.9);
+    animation-timing-function: ease-out;
+  }
+  45% {
+    transform: translateY(-0.175em) scaleY(1.04);
+    animation-timing-function: ease-in;
+  }
+  76% {
+    transform: scaleY(0.96);
+  }
+}
+@keyframes wire-flash {
+  from {
+    stroke-dashoffset: 0.13;
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: -1;
+    opacity: 0;
+  }
+}
+@keyframes port-ping {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.3);
+  }
+}
+@keyframes plot-line {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes plot-fill {
+  0%,
+  45% {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes question {
+  25% {
+    transform: rotate(-22deg);
+  }
+  55% {
+    transform: rotate(17deg);
+  }
+  80% {
+    transform: rotate(-8deg);
+  }
+}
+@keyframes pop-check {
+  from {
+    transform: scale(0.5);
+  }
+  52% {
+    transform: scale(1.28);
+  }
+  80% {
+    transform: scale(0.96);
+  }
+}
+@keyframes sparks {
+  0%,
+  18% {
+    transform: scale(0.45);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}

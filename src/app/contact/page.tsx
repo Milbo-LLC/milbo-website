@@ -1,17 +1,21 @@
-import { ContactOptions } from "@/components/contact";
+import { ContactForm } from "@/components/contact";
 import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata(
   "Contact",
-  "Get in touch with the team at Milbo.",
+  "send a note to milbo.",
   "/contact",
 );
+
 export default function ContactPage() {
   return (
-    <main id="main" className="wrap info">
-      <h1>
-        Contact Milbo<span>.</span>
-      </h1>
-      <ContactOptions />
+    <main id="main" className="wrap contact-page">
+      <div className="contact-heading">
+        <h1>
+          say hello<span>.</span>
+        </h1>
+        <p>your note goes straight to milbo.</p>
+      </div>
+      <ContactForm />
     </main>
   );
 }

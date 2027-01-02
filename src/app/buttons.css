@@ -1,0 +1,300 @@
+.masthead nav {
+  gap: clamp(7px, 1vw, 14px);
+}
+.masthead nav a,
+.pill {
+  --key-face: #20211f;
+  --key-edge: #0f100f;
+  --key-rim: #ffffff24;
+  position: relative;
+  isolation: isolate;
+  color: white;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 550;
+  border-radius: 14px;
+  letter-spacing: -0.02em;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.masthead nav a {
+  --key-face: #222;
+  --key-edge: #393939;
+  gap: 8px;
+  padding: 0 clamp(10px, 1.15vw, 18px);
+}
+.pill {
+  padding: 0 19px;
+  gap: 11px;
+  width: fit-content;
+  border: 0;
+  background: none;
+}
+.masthead > .pill {
+  justify-self: end;
+}
+.masthead .pill {
+  --key-face: #fbfaf6;
+  --key-edge: #aaa9a3;
+  --key-rim: #fff;
+  color: #141514;
+}
+@media (prefers-color-scheme: dark) {
+  main .pill:not(article .pill) {
+    --key-face: #fbfaf6;
+    --key-edge: #aaa9a3;
+    --key-rim: #fff;
+    color: #141514;
+  }
+}
+/* Cover the resting edge even when the key moves under the pointer. */
+.masthead nav a::after,
+.pill::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+.masthead nav a::before,
+.pill::before {
+  position: absolute;
+  content: "";
+  pointer-events: none;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  background: linear-gradient(#ffffff09, transparent 85%), var(--key-face);
+  box-shadow:
+    inset 0 1px 1px var(--key-rim),
+    inset 0 0 0 1px #ffffff0b,
+    0 3px 0 var(--key-edge),
+    0 4px 6px #0002;
+}
+.masthead nav svg,
+.pill svg {
+  width: 18px;
+  height: 18px;
+  overflow: visible;
+  flex: none;
+  pointer-events: none;
+}
+.pill .letter {
+  width: 21px;
+  height: 21px;
+}
+.letter .note,
+.letter .flap {
+  opacity: 0;
+}
+.letter .flap {
+  transform-origin: 12px 7px;
+  transform: scaleY(-1);
+}
+.letter .note {
+  translate: 0 3px;
+}
+.pill:is(:hover, :focus-visible, :active) .letter {
+  .flap {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  .seam {
+    opacity: 0;
+  }
+  .note {
+    opacity: 1;
+    translate: 0 -7px;
+  }
+}
+.masthead nav a:is(:hover, :focus-visible, :active) svg {
+  color: #ff7549;
+}
+:is(.masthead nav a, .pill):is(:hover, :focus-visible)::before {
+  box-shadow:
+    inset 0 1px 1px var(--key-rim),
+    0 5px 0 var(--key-edge),
+    0 7px 10px #0002;
+}
+:is(.masthead nav a, .pill):active::before {
+  box-shadow:
+    inset 0 1px 3px #0003,
+    0 1px 0 var(--key-edge);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.masthead nav a, .pill),
+  :is(.masthead nav a, .pill)::before {
+    transition:
+      translate 180ms cubic-bezier(0.2, 0.85, 0.28, 1.35),
+      box-shadow 160ms;
+  }
+  :is(.masthead nav a, .pill):is(:hover, :focus-visible) {
+    translate: 0 -2px;
+  }
+  :is(.masthead nav a, .pill):active {
+    translate: 0 2px;
+    transition-duration: 55ms;
+  }
+  :is(.masthead nav a, .pill):active::before {
+    transition-duration: 55ms;
+  }
+  .masthead nav svg {
+    transition:
+      color 150ms,
+      transform 440ms cubic-bezier(0.18, 0.84, 0.28, 1.28);
+  }
+  .tiles rect,
+  .hello path,
+  .letter .note {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      translate 300ms cubic-bezier(0.2, 0.9, 0.32, 1.42),
+      transform 300ms,
+      opacity 120ms;
+  }
+  .letter .flap {
+    transition:
+      transform 200ms,
+      opacity 140ms;
+  }
+  .masthead nav a:is(:hover, :focus-visible, :active) {
+    .tiles rect:nth-child(1) {
+      translate: -1px -1px;
+    }
+    .tiles rect:nth-child(2) {
+      translate: 2px -3px;
+      transform: rotate(45deg);
+    }
+    .tiles rect:nth-child(3) {
+      translate: -1px 1px;
+    }
+    .tiles rect:nth-child(4) {
+      translate: 1px 1px;
+    }
+    .hello {
+      transform: rotate(-14deg) scale(1.1);
+    }
+    .hello path:first-of-type {
+      animation: hello-blink 550ms;
+    }
+    .bell {
+      transform-origin: 50% 12%;
+      animation: ring 610ms;
+    }
+    .buoy {
+      transform: rotate(135deg);
+    }
+  }
+  .pill:is(:hover, :focus-visible, :active) .note {
+    transition-delay: 85ms;
+    animation: letter-peek 510ms 130ms ease-out;
+  }
+  .pill:is(:hover, :focus-visible) .lucide-arrow-up-right {
+    animation: fly-out 410ms ease-in-out;
+  }
+}
+@keyframes hello-blink {
+  30%,
+  60% {
+    transform: scaleY(1);
+  }
+  42%,
+  50% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes ring {
+  15% {
+    transform: rotate(26deg);
+  }
+  32% {
+    transform: rotate(-22deg);
+  }
+  50% {
+    transform: rotate(15deg);
+  }
+  68% {
+    transform: rotate(-9deg);
+  }
+  84% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes letter-peek {
+  30% {
+    rotate: -10deg;
+  }
+  62% {
+    rotate: 7deg;
+  }
+}
+@keyframes fly-out {
+  44% {
+    transform: translate(8px, -8px);
+    opacity: 0;
+  }
+  45% {
+    transform: translate(-8px, 8px);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (min-width: 691px) and (max-width: 980px) {
+  .masthead nav a {
+    padding: 0 9px;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .masthead .pill {
+    padding: 0 13px;
+    gap: 7px;
+    font-size: 14px;
+  }
+}
+@media (min-width: 691px) and (max-width: 850px) {
+  header .masthead {
+    grid-template-columns: auto 1fr auto;
+    column-gap: 10px;
+    width: 94%;
+  }
+  .masthead nav {
+    justify-content: center;
+  }
+  .masthead nav a {
+    font-size: 13px;
+    padding: 0 7px;
+    gap: 5px;
+  }
+  .masthead .pill {
+    font-size: 13px;
+    padding: 0 10px;
+  }
+}
+@media (max-width: 690px) {
+  .masthead nav {
+    grid-row: 2;
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .masthead nav a {
+    padding: 0 4px;
+    font-size: 14px;
+    gap: 6px;
+  }
+}
+@media (max-width: 490px) {
+  .masthead nav a {
+    flex-direction: column;
+    gap: 4px;
+    min-height: 58px;
+    font-size: 13px;
+    line-height: 1.2;
+  }
+}

@@ -5,16 +5,13 @@ export default function NotFound() {
       <h1>
         404<span>.</span>
       </h1>
-      <p>
-        We couldn’t find that page. Explore our products or get help from the
-        studio.
-      </p>
+      <p>we couldn’t find that page. try one of the links below.</p>
       <div className="actions">
         <Link href="/#products" className="pill">
-          Explore products
+          explore products
         </Link>
         <a className="text-link" href="/support">
-          Get support
+          get support
         </a>
       </div>
     </main>
