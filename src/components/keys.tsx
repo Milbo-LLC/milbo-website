@@ -1,6 +1,39 @@
 "use client";
 
-import type { MouseEvent } from "react";
+import { useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { Volume2, VolumeX } from "lucide-react";
+
+function reflect(event: PointerEvent<Element>) {
+  if (
+    event.pointerType !== "mouse" ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+    return;
+  const link = event.currentTarget;
+  const matrix = link.querySelector<SVGGElement>(".cap")?.getScreenCTM();
+  const gradient = link.parentElement?.querySelector("radialGradient");
+  if (!matrix || !gradient) return;
+  const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(
+    matrix.inverse(),
+  );
+  gradient.setAttribute("cx", String(point.x));
+  gradient.setAttribute("cy", String(point.y));
+}
+
+// A short percussive burst, enabled only by an explicit user gesture.
+function clickSound(context: AudioContext) {
+  const length = Math.floor(context.sampleRate * 0.04);
+  const buffer = context.createBuffer(1, length, context.sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++)
+    samples[i] = (Math.random() - 0.5) * 0.24 * Math.exp((-i * 7) / length);
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  const filter = context.createBiquadFilter();
+  filter.frequency.value = 1900;
+  source.connect(filter).connect(context.destination);
+  source.start();
+}
 
 function pressKey(event: MouseEvent<Element>) {
   // Fall back to the native link for modified clicks and reduced motion.
@@ -71,6 +104,14 @@ function Keycap({
           <stop stopColor={light} />
           <stop offset="1" stopColor={dark} />
         </linearGradient>
+        <radialGradient
+          id={id + "-glint"}
+          gradientUnits="userSpaceOnUse"
+          r="110"
+        >
+          <stop stopColor="white" stopOpacity=".2" />
+          <stop offset="1" stopColor="white" stopOpacity="0" />
+        </radialGradient>
         <linearGradient id={id + "-wall"}>
           <stop stopColor={edge} />
           <stop offset=".14" stopColor={side} />
@@ -102,10 +143,13 @@ function Keycap({
       <use href={shape} y="50" filter="url(#near)" opacity=".38" fill={base} />
       <a
         className="product-key"
+        data-action="key"
+        data-product={id}
         href={`https://${domain}/`}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Visit ${name} at ${domain} (opens in a new tab)`}
+        onPointerMove={reflect}
         onClick={pressKey}
       >
         <g className="key-body">
@@ -130,6 +174,7 @@ function Keycap({
               strokeOpacity=".39"
               strokeWidth="1.35"
             />
+            <use className="glint" href={shape} fill={`url(#${id}-glint)`} />
             <g transform={transform}>
               {id === "moola" ? (
                 <image
@@ -185,68 +230,105 @@ function Keycap({
 }
 
 export function Keys() {
+  const audio = useRef<AudioContext | null>(null);
+  const [sound, setSound] = useState(false);
+  function toggleSound() {
+    if (!sound) {
+      if (!window.AudioContext) return;
+      audio.current ??= new AudioContext();
+      void audio.current.resume();
+      clickSound(audio.current);
+    }
+    setSound(!sound);
+  }
   return (
-    <svg
-      className="keys"
-      viewBox="0 0 620 420"
-      role="group"
-      aria-label="Product websites"
-    >
-      <defs>
-        <pattern
-          id="grid"
-          width="72"
-          height="41.6"
-          patternUnits="userSpaceOnUse"
+    <div className="key-scene">
+      <svg
+        onClick={(e) => {
+          if (
+            sound &&
+            audio.current &&
+            (e.target as Element).closest(".product-key")
+          )
+            clickSound(audio.current);
+        }}
+        className="keys"
+        viewBox="0 0 620 420"
+        role="group"
+        aria-label="Product websites"
+      >
+        <defs>
+          <pattern
+            id="grid"
+            width="72"
+            height="41.6"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M0 0 72 41.6M72 0 0 41.6"
+              fill="none"
+              stroke="#827968"
+              strokeWidth=".72"
+              opacity=".31"
+            />
+          </pattern>
+          <filter id="soft" x="-60%" y="-90%" width="220%" height="280%">
+            <feGaussianBlur stdDeviation="17" />
+          </filter>
+          <filter id="near" x="-30%" y="-40%" width="160%" height="190%">
+            <feGaussianBlur stdDeviation="5" />
+          </filter>
+          <radialGradient id="fade">
+            <stop offset=".49" stopColor="white" />
+            <stop offset="1" stopColor="white" stopOpacity="0" />
+          </radialGradient>
+          <mask id="mask">
+            <ellipse cx="310" cy="210" rx="346" ry="220" fill="url(#fade)" />
+          </mask>
+          <path
+            id="cross"
+            d="M-5 0H5M0-5V5"
+            stroke="#786f63"
+            strokeWidth="1.25"
+          />
+          <g id="port">
+            <ellipse rx="12" ry="7" stroke="#e95425" fill="#faf8f4" />
+            <ellipse rx="6" ry="3.6" fill="#e95425" />
+          </g>
+        </defs>
+        <rect width="620" height="420" fill="url(#grid)" mask="url(#mask)" />
+        <g
+          className="wire"
+          stroke="#e95425"
+          fill="none"
+          strokeWidth="2"
+          strokeLinecap="round"
         >
           <path
-            d="M0 0 72 41.6M72 0 0 41.6"
-            fill="none"
-            stroke="#827968"
-            strokeWidth=".72"
-            opacity=".31"
+            d="M72 291.2 144 332.8Q180 353.6 216 332.8L468 187.2Q504 166.4 468 145.6L396 104Q360 83.2 324 104L108 228.8"
+            strokeDasharray="5 7"
           />
-        </pattern>
-        <filter id="soft" x="-60%" y="-90%" width="220%" height="280%">
-          <feGaussianBlur stdDeviation="17" />
-        </filter>
-        <filter id="near" x="-30%" y="-40%" width="160%" height="190%">
-          <feGaussianBlur stdDeviation="5" />
-        </filter>
-        <radialGradient id="fade">
-          <stop offset=".49" stopColor="white" />
-          <stop offset="1" stopColor="white" stopOpacity="0" />
-        </radialGradient>
-        <mask id="mask">
-          <ellipse cx="310" cy="210" rx="346" ry="220" fill="url(#fade)" />
-        </mask>
-        <path
-          id="cross"
-          d="M-5 0H5M0-5V5"
-          stroke="#786f63"
-          strokeWidth="1.25"
-        />
-        <g id="port">
-          <ellipse rx="12" ry="7" stroke="#e95425" fill="#faf8f4" />
-          <ellipse rx="6" ry="3.6" fill="#e95425" />
+          <path d="M216 166.4 432 291.2 576 208" />
         </g>
-      </defs>
-      <rect width="620" height="420" fill="url(#grid)" mask="url(#mask)" />
-      <g stroke="#e95425" fill="none" strokeWidth="2" strokeLinecap="round">
-        <path
-          d="M72 291.2 144 332.8Q180 353.6 216 332.8L468 187.2Q504 166.4 468 145.6L396 104Q360 83.2 324 104L108 228.8"
-          strokeDasharray="5 7"
-        />
-        <path d="M216 166.4 432 291.2 576 208" />
-      </g>
-      <use href="#cross" x="108" y="62.4" />
-      <use href="#cross" x="504" y="83.2" />
-      <use href="#cross" x="288" y="374.4" />
-      <use href="#cross" x="540" y="353.6" />
-      <use href="#port" x="72" y="291.2" />
-      <use href="#port" x="576" y="208" />
-      <Keycap x={189} y={115} id="moola" />
-      <Keycap x={425} y={245} id="chimebar" />
-    </svg>
+        <use href="#cross" x="108" y="62.4" />
+        <use href="#cross" x="504" y="83.2" />
+        <use href="#cross" x="288" y="374.4" />
+        <use href="#cross" x="540" y="353.6" />
+        <use href="#port" x="72" y="291.2" />
+        <use href="#port" x="576" y="208" />
+        <Keycap x={189} y={115} id="moola" />
+        <Keycap x={425} y={245} id="chimebar" />
+      </svg>
+      <button
+        className="sound"
+        type="button"
+        aria-label="Key sounds"
+        title="Key sounds"
+        aria-pressed={sound}
+        onClick={toggleSound}
+      >
+        {sound ? <Volume2 size={18} /> : <VolumeX size={18} />}
+      </button>
+    </div>
   );
 }
