@@ -88,7 +88,7 @@ footer a,
 }
 header,
 footer {
-  background: #1b1d1b;
+  background: #000;
   color: white;
 }
 footer {
@@ -98,14 +98,6 @@ footer {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   min-height: 94px;
-}
-.brand {
-  width: fit-content;
-  gap: 9px;
-  font-size: 36px;
-  line-height: 1;
-  letter-spacing: -0.052em;
-  font-weight: 740;
 }
 nav {
   gap: 38px;
@@ -118,9 +110,6 @@ nav {
 }
 .masthead > .pill:hover {
   background: #e8e8de;
-}
-.brand img {
-  height: auto;
 }
 article {
   scroll-margin: 20px;
@@ -140,11 +129,11 @@ article {
 .pill:hover {
   background: #40433d;
 }
-a svg {
+a:where(:not(.brand)) svg {
   transition: transform 0.2s;
   flex-shrink: 0;
 }
-a:hover svg {
+a:where(:not(.brand)):hover svg {
   transform: translate(2px, -2px);
 }
 nav a:hover,
@@ -310,10 +299,6 @@ article > p {
     --line: #41433e;
     --accent: #ff7946;
     color-scheme: dark;
-  }
-  header,
-  footer {
-    background: #0e100f;
   }
   .pill {
     background: #f8f7f2;
@@ -786,15 +771,6 @@ dialog::backdrop {
   gap: 28px;
   font-size: 15px;
 }
-footer .brand {
-  font-size: 28px;
-  gap: 6px;
-  margin-bottom: 12px;
-}
-footer .brand img {
-  width: 32px;
-  height: auto;
-}
 footer h3 {
   font-size: 16px;
   font-weight: 670;
@@ -905,13 +881,6 @@ footer svg {
   .masthead {
     padding-top: 14px;
     row-gap: 4px;
-  }
-  .brand {
-    font-size: 31px;
-  }
-  .brand img {
-    width: 34px;
-    height: auto;
   }
   .pill {
     font-size: 14px;
